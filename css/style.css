@@ -60,6 +60,7 @@ html {
   font-size: 16px;
   overflow-x: hidden;
   width: 100%;
+  max-width: 100%;
 }
 
 body {
@@ -70,7 +71,10 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   width: 100%;
+  max-width: 100%;
   position: relative;
+  margin: 0;
+  padding: 0;
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -103,10 +107,11 @@ button, input, select, textarea {
 .container {
   width: 100%;
   max-width: var(--container-max);
-  margin-left: auto;
-  margin-right: auto;
+  margin-left: auto !important;
+  margin-right: auto !important;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
+  box-sizing: border-box;
 }
 
 /* ==========================================================================
@@ -939,8 +944,11 @@ button, input, select, textarea {
    ========================================================================== */
 .property-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .property-card {
@@ -951,6 +959,8 @@ button, input, select, textarea {
   transition: var(--transition);
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .property-card:hover {
@@ -1665,9 +1675,12 @@ button, input, select, textarea {
    ========================================================================== */
 .details-layout {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 2.5rem;
   margin: 2.5rem 0 4rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .gallery-grid {
@@ -1789,6 +1802,23 @@ button, input, select, textarea {
   border: 1px solid #bae6fd;
 }
 
+/* Listings Page Layout Grid */
+.listings-page-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.listings-page-layout > section {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
 /* Quick Filter Card & Glassmorphic Chips (Premium Design) */
 .quick-filters-container {
   display: flex;
@@ -1804,6 +1834,10 @@ button, input, select, textarea {
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
   position: relative;
   overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .quick-filters-label {
@@ -1839,6 +1873,8 @@ button, input, select, textarea {
   scrollbar-width: none !important;
   flex-wrap: nowrap !important;
   width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
   padding: 0.2rem 0.1rem !important;
   margin: 0 !important;
 }
