@@ -145,6 +145,9 @@ function createPropertyCardHTML(property, options = {}) {
   const isCompared = comparedIds.includes(String(property.id));
   const tour360Ids = new Set(['rd-kcc-01', 'rd-kcc-02', 'rd-kcc-03', 'rd-kcc-07', 'rd-fbd-01', 'rd-fbd-02']);
   const has360Tour = Boolean(property.has360Tour || tour360Ids.has(String(property.id)));
+  const revSummary = window.RentDirectReviews?.getReviewSummary
+    ? window.RentDirectReviews.getReviewSummary(property)
+    : { avgRating: property.rating || 4.6, reviewCount: property.reviewsCount || 3, photoCount: (property.images || []).length };
 
   return `
     <article class="property-card" data-id="${property.id}">
@@ -161,6 +164,9 @@ function createPropertyCardHTML(property, options = {}) {
       <div class="property-body">
         <div class="property-college-tag">${property.collegeName}</div>
         <h3 class="property-title">${property.title}</h3>
+        <div class="card-rating-sync-pill" aria-label="Student rating and media count">
+          ★ ${revSummary.avgRating.toFixed(1)} <span>(${revSummary.reviewCount} reviews • ${revSummary.photoCount} photos)</span>
+        </div>
         <p class="review-note">A review is a check, not a guarantee</p>
         <p class="property-address">
           <span>📍</span> ${property.distanceToCollege || property.address}
