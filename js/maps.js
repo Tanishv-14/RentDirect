@@ -1,6 +1,6 @@
 (() => {
-  const MAP_CENTER = [28.408, 77.31];
-  const DEFAULT_FARIDABAD_COORDINATES = [28.395, 77.315];
+  const MAP_CENTER = [28.4744, 77.4820];
+  const DEFAULT_GREATER_NOIDA_COORDINATES = [28.4744, 77.4820];
   const WALKING_SPEED_KMH = 5;
   const listingsMaps = new WeakMap();
 
@@ -23,7 +23,7 @@
     const coordinates = getCoordinates(property);
     if (coordinates) return coordinates;
 
-    const campusCoordinates = getCoordinates(getCollege(property?.collegeId)) || DEFAULT_FARIDABAD_COORDINATES;
+    const campusCoordinates = getCoordinates(getCollege(property?.collegeId)) || DEFAULT_GREATER_NOIDA_COORDINATES;
     const key = String(property?.id || property?.title || property?.address || '');
     let hash = 0;
     for (let index = 0; index < key.length; index += 1) {
