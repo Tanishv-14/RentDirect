@@ -595,7 +595,15 @@
 
           <!-- 360° Virtual Room Tour -->
           <div id="tour-360-panel" class="panorama-container" style="display: none;" aria-label="Interactive 360 degree room panorama">
+            <div class="tour-tip-banner">
+              Drag or swipe to look 360° around the room • Click hotspots to inspect amenities
+            </div>
             <div id="panorama-360-viewer" style="width: 100%; height: 100%;"></div>
+            <div class="tour-room-pills" role="group" aria-label="Switch 360 room view">
+              <button type="button" class="tour-room-pill active" data-room-key="bedroom">🛏️ Bedroom &amp; Study Desk</button>
+              <button type="button" class="tour-room-pill" data-room-key="washroom">🚿 Attached Washroom / Balcony</button>
+              <button type="button" class="tour-room-pill" data-room-key="dining">🍽️ Common Dining &amp; Lounge</button>
+            </div>
           </div>
 
           <section class="property-map-card" aria-labelledby="property-map-title">
@@ -863,6 +871,135 @@
       const photoPanel = document.getElementById('photo-gallery-panel');
       const tourPanel = document.getElementById('tour-360-panel');
 
+      const tourScenes = {
+        bedroom: {
+          title: 'Bedroom & Study Desk',
+          panorama: item.panoramaImage || 'https://pannellum.org/images/alma.jpg',
+          fallbackImg: mainImg,
+          hotSpots: [
+            {
+              pitch: 12,
+              yaw: -25,
+              type: 'info',
+              text: 'Split AC — Sub-metered @ ₹10/unit (Transparent monthly billing)'
+            },
+            {
+              pitch: 8,
+              yaw: 45,
+              type: 'info',
+              text: 'High-Speed 100 Mbps Wi-Fi Router (Fiber backup for classes)'
+            },
+            {
+              pitch: -10,
+              yaw: 10,
+              type: 'info',
+              text: 'Study Table & Ergonomic Chair with dedicated power socket'
+            }
+          ]
+        },
+        washroom: {
+          title: 'Attached Washroom / Balcony',
+          panorama: 'https://pannellum.org/images/bma-0.jpg',
+          fallbackImg: thumb1,
+          hotSpots: [
+            {
+              pitch: 5,
+              yaw: 15,
+              type: 'info',
+              text: '24/7 Geyser & Fresh Water Supply (Included in maintenance)'
+            },
+            {
+              pitch: -5,
+              yaw: -40,
+              type: 'info',
+              text: 'Ventilated Balcony & Drying Rack'
+            }
+          ]
+        },
+        dining: {
+          title: 'Common Dining & Lounge',
+          panorama: 'https://pannellum.org/images/cerro-toco-0.jpg',
+          fallbackImg: thumb2,
+          hotSpots: [
+            {
+              pitch: 4,
+              yaw: 20,
+              type: 'info',
+              text: 'Hygienic Mess & RO Water Dispenser (Fresh daily meals)'
+            },
+            {
+              pitch: 10,
+              yaw: -30,
+              type: 'info',
+              text: '24/7 CCTV Monitored Common Lounge'
+            }
+          ]
+        }
+      };
+
+      function renderTourFallback(viewerEl, scene) {
+        if (!viewerEl) return;
+        viewerEl.innerHTML = `
+          <div class="tour-fallback-pan" style="background-image: url('${scene.fallbackImg}');">
+            <div style="background:rgba(15,23,42,0.82); color:#fff; padding:1rem 1.35rem; border-radius:14px; text-align:center; max-width:340px;">
+              <strong>🌐 360° Room Preview: ${scene.title}</strong>
+              <p style="font-size:0.8rem; opacity:0.9; margin:0.35rem 0 0.6rem;">Interactive panoramic fallback active. Amenities inspected:</p>
+              <div style="display:grid; gap:0.25rem; font-size:0.75rem; text-align:left;">
+                ${scene.hotSpots.map(h => `<div>• ${h.text}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function loadTourScene(roomKey) {
+        const scene = tourScenes[roomKey] || tourScenes.bedroom;
+        const viewerEl = document.getElementById('panorama-360-viewer');
+        if (!viewerEl) return;
+
+        document.querySelectorAll('.tour-room-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.roomKey === roomKey);
+        });
+
+        if (pannellumInstance && typeof pannellumInstance.destroy === 'function') {
+          try { pannellumInstance.destroy(); } catch (_) {}
+          pannellumInstance = null;
+        }
+
+        if (window.pannellum) {
+          try {
+            pannellumInstance = window.pannellum.viewer('panorama-360-viewer', {
+              type: 'equirectangular',
+              panorama: scene.panorama,
+              crossOrigin: 'anonymous',
+              autoLoad: true,
+              showControls: true,
+              mouseZoom: true,
+              autoRotate: -1.5,
+              compass: false,
+              hotSpots: scene.hotSpots
+            });
+            if (typeof pannellumInstance.on === 'function') {
+              pannellumInstance.on('error', () => renderTourFallback(viewerEl, scene));
+            }
+          } catch (err) {
+            renderTourFallback(viewerEl, scene);
+          }
+        } else {
+          renderTourFallback(viewerEl, scene);
+        }
+      }
+
+      function open360TourTab() {
+        tab360?.classList.add('active');
+        tabPhoto?.classList.remove('active');
+        if (photoPanel) photoPanel.style.display = 'none';
+        if (tourPanel) tourPanel.style.display = 'block';
+        if (!pannellumInstance) {
+          loadTourScene('bedroom');
+        }
+      }
+
       tabPhoto?.addEventListener('click', () => {
         tabPhoto.classList.add('active');
         tab360?.classList.remove('active');
@@ -870,33 +1007,15 @@
         if (tourPanel) tourPanel.style.display = 'none';
       });
 
-      tab360?.addEventListener('click', () => {
-        tab360.classList.add('active');
-        tabPhoto?.classList.remove('active');
-        if (photoPanel) photoPanel.style.display = 'none';
-        if (tourPanel) tourPanel.style.display = 'block';
+      tab360?.addEventListener('click', open360TourTab);
 
-        if (!pannellumInstance) {
-          const viewerEl = document.getElementById('panorama-360-viewer');
-          const panoUrl = item.panoramaImage || 'https://pannellum.org/images/alma.jpg';
-          if (window.pannellum && viewerEl) {
-            try {
-              pannellumInstance = window.pannellum.viewer('panorama-360-viewer', {
-                type: 'equirectangular',
-                panorama: panoUrl,
-                autoLoad: true,
-                autoRotate: -2,
-                showControls: true,
-                compass: false
-              });
-            } catch (err) {
-              viewerEl.innerHTML = `<div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; padding:1.5rem; text-align:center; background:url('${mainImg}') center/cover;"><div style="background:rgba(15,23,42,0.78); padding:1rem 1.25rem; border-radius:12px;"><strong>360° Interactive Preview</strong><p style="font-size:0.82rem; margin-top:0.3rem;">Panorama fallback active for offline viewing.</p></div></div>`;
-            }
-          } else if (viewerEl) {
-            viewerEl.innerHTML = `<div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; padding:1.5rem; text-align:center; background:url('${mainImg}') center/cover;"><div style="background:rgba(15,23,42,0.78); padding:1rem 1.25rem; border-radius:12px;"><strong>360° Room Preview</strong><p style="font-size:0.82rem; margin-top:0.3rem;">Viewing room preview in offline fallback mode.</p></div></div>`;
-          }
-        }
+      document.querySelectorAll('.tour-room-pill').forEach(btn => {
+        btn.addEventListener('click', () => loadTourScene(btn.dataset.roomKey));
       });
+
+      if (new URLSearchParams(window.location.search).get('tour') === '360') {
+        open360TourTab();
+      }
       document.getElementById('visit-inquiry-form').addEventListener('submit', event => {
         handleInquirySubmit(event, item);
       });

@@ -143,6 +143,8 @@ function createPropertyCardHTML(property, options = {}) {
 
   const comparedIds = getCompareIds();
   const isCompared = comparedIds.includes(String(property.id));
+  const tour360Ids = new Set(['rd-kcc-01', 'rd-kcc-02', 'rd-kcc-03', 'rd-kcc-07', 'rd-fbd-01', 'rd-fbd-02']);
+  const has360Tour = Boolean(property.has360Tour || tour360Ids.has(String(property.id)));
 
   return `
     <article class="property-card" data-id="${property.id}">
@@ -150,6 +152,7 @@ function createPropertyCardHTML(property, options = {}) {
         <img class="property-img" src="${property.images[0]}" alt="${property.title}" loading="lazy" />
         <span class="badge-gender ${genderClass}">${genderLabel}</span>
         <span class="review-status-badge ${review.className}">${review.label}</span>
+        ${has360Tour ? '<span class="badge-360-tour">🌐 360° Tour Available</span>' : ''}
         <button type="button" class="compare-toggle-btn ${isCompared ? 'active' : ''}" data-compare-id="${property.id}" onclick="RentDirectUI.toggleCompare('${property.id}', event)" aria-label="Compare ${property.title}">
           <span class="compare-icon">${isCompared ? '✓' : '+'}</span>
           <span class="compare-label">${isCompared ? 'Compared' : 'Compare'}</span>
@@ -177,7 +180,10 @@ function createPropertyCardHTML(property, options = {}) {
               <div><span class="cost-label">Utilities</span><b class="cost-badge estimated">ESTIMATED</b><span class="cost-amount">₹${cost.utilities.toLocaleString('en-IN')}</span></div>
             </div>
           </div>
-          <a href="property-details.html?id=${property.id}" class="property-details-button">View Details <span aria-hidden="true">→</span></a>
+          <div class="property-card-actions">
+            ${has360Tour ? `<a href="property-details.html?id=${property.id}&tour=360" class="btn-360-view">🌐 360° View</a>` : ''}
+            <a href="property-details.html?id=${property.id}" class="property-details-button">View Details <span aria-hidden="true">→</span></a>
+          </div>
         </div>
       </div>
     </article>
