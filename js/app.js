@@ -1593,7 +1593,7 @@ function renderCompareTableContent(ids, propMap) {
                   <div class="compare-property-title">${p.title}</div>
                   <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.2rem;">
                     <span class="compare-pill-tag" style="background: var(--brand-secondary-light); color: var(--brand-secondary);">
-                      🎓 ${p.collegeName || 'Greater Noida Campus'}
+                      🎓 ${p.collegeName || 'Partner Campus'}
                     </span>
                     <span class="compare-pill-tag ${p.gender === 'boys' ? 'badge-gender boys' : p.gender === 'girls' ? 'badge-gender girls' : 'badge-gender unisex'}" style="position: static; padding: 0.15rem 0.5rem;">
                       ${p.gender.toUpperCase()}

@@ -246,9 +246,14 @@
       markers.push(marker);
     });
 
-    if (markers.length) {
+    const selectedCollege = selectedCollegeId && selectedCollegeId !== 'all' ? getCollege(selectedCollegeId) : null;
+    const selectedCollegeCoords = getCoordinates(selectedCollege);
+
+    if (selectedCollegeCoords) {
+      map.flyTo(selectedCollegeCoords, 14, { duration: 0.75 });
+    } else if (markers.length) {
       const bounds = leaflet.featureGroup(markers).getBounds();
-      if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), { maxZoom: selectedCollegeId ? 14 : 12 });
+      if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), { maxZoom: 12 });
     }
     return map;
   }
@@ -278,6 +283,7 @@
     createListingsMap,
     createPropertyMap,
     hasCoordinates: location => Boolean(getCoordinates(location) || getPropertyCoordinates(location)),
+    getDistanceKm,
     getCommuteEstimate
   };
 })();

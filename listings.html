@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="origin-when-cross-origin">
   <title>Rent Direct | Browse Student PGs</title>
-  <meta name="description" content="Explore verified student PGs and hostels near KCC ITM and other Greater Noida colleges in Knowledge Park III.">
+  <meta name="description" content="Explore verified student PGs and hostels near KCC ITM, Sharda, Manav Rachna, and other partner college campuses.">
   <link rel="stylesheet" href="css/style.css?v=2.3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -471,10 +471,10 @@
   <section style="background: var(--bg-surface-alt); padding: 2.5rem 0; border-bottom: 1px solid var(--border-color);">
     <div class="container">
       <h1 style="font-size: 2rem; font-weight: 800; color: var(--brand-neutral); margin-bottom: 0.4rem;">
-        Student PGs &amp; Hostels in Greater Noida
+        Verified Student PGs &amp; Hostels
       </h1>
       <p style="color: var(--text-secondary); font-size: 0.95rem;">
-        Showing verified accommodations near KCC Institute of Technology &amp; Management (Knowledge Park III), Knowledge Park II, Jagat Farm, Alpha 1 &amp; 2, and Pari Chowk.
+        Showing verified accommodations near partner college campuses with transparent pricing and zero brokerage.
       </p>
     </div>
   </section>
@@ -509,8 +509,8 @@
         <!-- College Filter -->
         <div class="filter-section">
           <label class="filter-title" for="filter-college">Near College Campus</label>
-          <select id="filter-college" class="form-control select-college" data-placeholder="All Greater Noida Colleges">
-            <option value="all">All Greater Noida Colleges</option>
+          <select id="filter-college" class="form-control select-college" data-placeholder="All Nearby Colleges">
+            <option value="all">All Nearby Colleges</option>
           </select>
         </div>
 
@@ -636,11 +636,11 @@
         <section class="listings-map-panel" aria-labelledby="listings-map-title">
           <div class="listings-map-heading">
             <div>
-              <h2 id="listings-map-title">PGs &amp; Greater Noida campuses</h2>
-              <p>Explore available listings and nearby colleges around Knowledge Park III on the map.</p>
+              <h2 id="listings-map-title">PGs &amp; Campus Map</h2>
+              <p>Explore available listings and nearby partner campuses on the map.</p>
             </div>
           </div>
-          <div id="listings-map" role="application" aria-label="Map of PG listings and colleges in Greater Noida"></div>
+          <div id="listings-map" role="application" aria-label="Map of PG listings and partner campuses"></div>
           <div class="map-legend" aria-label="Map legend">
             <span><i class="pg-dot"></i> PG listing</span>
             <span><i class="college-dot"></i> College campus</span>
@@ -873,9 +873,12 @@
           if (!matchTitle && !matchLoc && !matchCol) return false;
         }
 
-        // College
+        // College (match direct collegeId OR any PG within 6 km of the selected campus)
         if (collegeVal !== 'all' && item.collegeId !== collegeVal) {
-          return false;
+          const distKm = window.RentDirectMap?.getDistanceKm ? window.RentDirectMap.getDistanceKm(item, collegeVal) : null;
+          if (distKm === null || distKm > 6) {
+            return false;
+          }
         }
 
         // Gender
@@ -935,7 +938,8 @@
             </button>
           </div>
         `;
-        updateListingsMap(items);
+        const selectedCollegeId = document.getElementById('filter-college')?.value || 'all';
+        updateListingsMap(items, selectedCollegeId);
         return;
       }
 
@@ -951,7 +955,7 @@
       RentDirectMap.createListingsMap(mapContainer, items, selectedCollegeId);
       const coverage = document.getElementById('map-listing-coverage');
       if (coverage) {
-        coverage.textContent = 'Listings without exact coordinates are shown with approximate Greater Noida pins near their associated college. Walking times and fares are estimates, not live routes or quotes.';
+        coverage.textContent = 'Listings without exact coordinates are shown with approximate pins near their associated college. Walking times and fares are estimates, not live routes or quotes.';
       }
     }
   </script>
