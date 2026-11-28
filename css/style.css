@@ -3123,3 +3123,23 @@ button, input, select, textarea {
   align-items: center;
   justify-content: center;
 }
+
+.tour-value-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.16);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--brand-neutral);
+}
+
+.tour-value-banner .btn.active {
+  background: #059669;
+  color: #ffffff;
+  border-color: #059669;
+}

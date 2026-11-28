@@ -152,7 +152,7 @@ function createPropertyCardHTML(property, options = {}) {
         <img class="property-img" src="${property.images[0]}" alt="${property.title}" loading="lazy" />
         <span class="badge-gender ${genderClass}">${genderLabel}</span>
         <span class="review-status-badge ${review.className}">${review.label}</span>
-        ${has360Tour ? '<span class="badge-360-tour">🌐 360° Tour Available</span>' : ''}
+        ${has360Tour ? '<span class="badge-360-tour">🌐 360° Virtual Tour</span>' : ''}
         <button type="button" class="compare-toggle-btn ${isCompared ? 'active' : ''}" data-compare-id="${property.id}" onclick="RentDirectUI.toggleCompare('${property.id}', event)" aria-label="Compare ${property.title}">
           <span class="compare-icon">${isCompared ? '✓' : '+'}</span>
           <span class="compare-label">${isCompared ? 'Compared' : 'Compare'}</span>
@@ -181,7 +181,7 @@ function createPropertyCardHTML(property, options = {}) {
             </div>
           </div>
           <div class="property-card-actions">
-            ${has360Tour ? `<a href="property-details.html?id=${property.id}&tour=360" class="btn-360-view">🌐 360° View</a>` : ''}
+            ${has360Tour ? `<button type="button" class="btn-360-view" onclick="window.RentDirect360 ? window.RentDirect360.openQuickTourModal('${property.id}', event) : (window.location.href='property-details.html?id=${property.id}&tour=360')">🌐 Take 360° Tour</button>` : ''}
             <a href="property-details.html?id=${property.id}" class="property-details-button">View Details <span aria-hidden="true">→</span></a>
           </div>
         </div>
