@@ -6,7 +6,8 @@
   <meta name="referrer" content="origin-when-cross-origin">
   <title>Rent Direct | Property Details</title>
   <meta name="description" content="View verified student PG details, room photos, monthly rent, and direct owner contact.">
-  <link rel="stylesheet" href="css/style.css?v=2.3">
+  <link rel="stylesheet" href="css/style.css?v=2.4">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -451,7 +452,9 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/maps.js"></script>
   <script src="js/api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/ai-engine.js"></script>
 
   <script>
     let currentPropertyDetails = null;
@@ -569,8 +572,14 @@
             </p>
           </div>
 
+          <!-- Gallery / 360° Tour Tabs -->
+          <div class="gallery-tabs" role="tablist" aria-label="Property media view">
+            <button type="button" class="gallery-tab-btn active" id="tab-photo-gallery" role="tab" aria-selected="true">📷 Photo Gallery</button>
+            <button type="button" class="gallery-tab-btn" id="tab-360-tour" role="tab" aria-selected="false">🌐 360° Virtual Room Tour</button>
+          </div>
+
           <!-- Photo Gallery -->
-          <div class="gallery-grid">
+          <div class="gallery-grid" id="photo-gallery-panel">
             <div class="gallery-main">
               <img src="${mainImg}" alt="${item.title}" />
             </div>
@@ -582,6 +591,11 @@
                 <img src="${thumb2}" alt="Room Facilities" />
               </div>
             </div>
+          </div>
+
+          <!-- 360° Virtual Room Tour -->
+          <div id="tour-360-panel" class="panorama-container" style="display: none;" aria-label="Interactive 360 degree room panorama">
+            <div id="panorama-360-viewer" style="width: 100%; height: 100%;"></div>
           </div>
 
           <section class="property-map-card" aria-labelledby="property-map-title">
@@ -635,9 +649,14 @@
 
           <!-- House Rules & Timings -->
           <div class="details-card">
-            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--brand-neutral); margin-bottom: 0.75rem;">
-              House & Campus Rules
-            </h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--brand-neutral); margin: 0;">
+                House & Campus Rules
+              </h3>
+              <button type="button" class="btn btn-outline btn-sm" id="scan-property-rules-btn">
+                🛡️ Scan Rules &amp; Hidden Costs with AI
+              </button>
+            </div>
             <div style="background: var(--bg-surface-alt); padding: 1rem 1.25rem; border-radius: var(--radius-md); font-size: 0.9rem; color: var(--text-secondary);">
               ${item.rules || 'Gate closes at 10:00 PM. Visitors allowed in lounge only. No smoking or loud music.'}
             </div>
@@ -650,9 +669,9 @@
             <div style="margin-bottom: 1rem;">
               <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Rent Direct True-Cost View</span>
               <div class="true-cost-breakdown">
-                <div class="true-cost-row"><span>Base Rent ${fixedChargeBadge}</span><span>₹${cost.baseRent.toLocaleString('en-IN')} /mo</span></div>
-                <div class="true-cost-row"><span>Mess ${fixedChargeBadge}</span><span>₹${cost.messCharge.toLocaleString('en-IN')} /mo</span></div>
-                <div class="true-cost-row"><span>Maintenance ${fixedChargeBadge}</span><span>₹${cost.maintenanceCharge.toLocaleString('en-IN')} /mo</span></div>
+                <div class="true-cost-row"><span>Base Rent ${fixedChargeBadge}</span><span id="true-cost-base-rent">₹${cost.baseRent.toLocaleString('en-IN')} /mo</span></div>
+                <div class="true-cost-row"><span>Mess ${fixedChargeBadge}</span><span id="true-cost-mess">₹${cost.messCharge.toLocaleString('en-IN')} /mo</span></div>
+                <div class="true-cost-row"><span>Maintenance ${fixedChargeBadge}</span><span id="true-cost-maintenance">₹${cost.maintenanceCharge.toLocaleString('en-IN')} /mo</span></div>
                 <div class="true-cost-row"><span>Electricity / Utilities <b class="cost-badge estimated">[ESTIMATED]</b></span><span id="true-cost-utilities">₹${cost.utilities.toLocaleString('en-IN')} /mo</span></div>
                 <div class="true-cost-row"><span>Campus commute <b class="cost-badge estimated">[ESTIMATED]</b></span><span id="true-cost-commute">₹${cost.commute.toLocaleString('en-IN')} /mo</span></div>
                 <div class="true-cost-row true-cost-total"><span>Estimated monthly total</span><span id="true-cost-monthly-total" aria-live="polite">₹${cost.monthlyTotal.toLocaleString('en-IN')} /mo</span></div>
@@ -663,8 +682,31 @@
             </div>
 
             <section class="true-cost-calculator" aria-label="True-Cost Calculator">
-              <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--brand-neutral); margin-bottom: 0.2rem;">True-Cost Calculator</h4>
-              <p style="font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 0.55rem;">Select expected usage; appliance and commute figures are planning estimates.</p>
+              <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--brand-neutral); margin-bottom: 0.2rem;">Smart Cost Analyzer</h4>
+              <p style="font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 0.55rem;">Adjust sliders or select appliances &amp; commute to simulate your real monthly &amp; move-in budget.</p>
+              <div class="smart-cost-sliders">
+                <div class="smart-slider-row">
+                  <label for="slider-base-rent"><span>Monthly Rent</span><span id="val-base-rent">₹${cost.baseRent.toLocaleString('en-IN')}</span></label>
+                  <input type="range" id="slider-base-rent" min="4000" max="20000" step="100" value="${cost.baseRent}" />
+                </div>
+                <div class="smart-slider-row">
+                  <label for="slider-mess"><span>Food / Mess</span><span id="val-mess">₹${cost.messCharge.toLocaleString('en-IN')}</span></label>
+                  <input type="range" id="slider-mess" min="0" max="5000" step="100" value="${cost.messCharge}" />
+                </div>
+                <div class="smart-slider-row">
+                  <label for="slider-electricity"><span>AC &amp; Electricity Usage</span><span id="val-electricity">₹${cost.utilities.toLocaleString('en-IN')}</span></label>
+                  <input type="range" id="slider-electricity" min="0" max="4000" step="50" value="${cost.utilities}" />
+                </div>
+                <div class="smart-slider-row">
+                  <label for="slider-maintenance"><span>Maintenance</span><span id="val-maintenance">₹${cost.maintenanceCharge.toLocaleString('en-IN')}</span></label>
+                  <input type="range" id="slider-maintenance" min="0" max="2000" step="50" value="${cost.maintenanceCharge}" />
+                </div>
+                <div class="smart-slider-row">
+                  <label for="slider-deposit"><span>Security Deposit</span><span id="val-deposit">₹${cost.deposit.toLocaleString('en-IN')}</span></label>
+                  <input type="range" id="slider-deposit" min="0" max="25000" step="500" value="${cost.deposit}" />
+                </div>
+              </div>
+              <div style="border-top: 1px solid var(--border-light); margin-top: 0.55rem; padding-top: 0.5rem;">
               <div class="calculator-option">
                 <label><input type="checkbox" data-cost-appliance="ac"> Use room AC</label>
                 <small>+₹${pricing.applianceMonthly.ac.toLocaleString('en-IN')}/mo est.</small>
@@ -676,6 +718,7 @@
               <div class="calculator-option">
                 <label><input type="checkbox" data-cost-appliance="cooler"> Use cooler</label>
                 <small>+₹${pricing.applianceMonthly.cooler.toLocaleString('en-IN')}/mo est.</small>
+              </div>
               </div>
               <div style="border-top: 1px solid var(--border-light); margin-top: 0.4rem; padding-top: 0.5rem;">
                 <div style="font-size: 0.75rem; font-weight: 700; color: var(--brand-neutral); margin-bottom: 0.2rem;">Daily campus commute</div>
@@ -689,13 +732,13 @@
                 </div>
               </div>
                 <div class="true-cost-breakdown" style="gap: 0.35rem; margin-bottom: 0;">
-                  <div class="true-cost-row"><span>First month rent</span><span>₹${cost.baseRent.toLocaleString('en-IN')}</span></div>
-                  <div class="true-cost-row"><span>Security deposit</span><span>₹${cost.deposit.toLocaleString('en-IN')}</span></div>
+                  <div class="true-cost-row"><span>First month rent</span><span id="move-in-first-month">₹${cost.baseRent.toLocaleString('en-IN')}</span></div>
+                  <div class="true-cost-row"><span>Security deposit</span><span id="move-in-deposit">₹${cost.deposit.toLocaleString('en-IN')}</span></div>
                   <div class="true-cost-row"><span>Brokerage</span><span>₹0</span></div>
                 </div>
                 <div class="move-in-total">
-                  <span>Upfront move-in cash</span>
-                  <span>₹${(cost.baseRent + cost.deposit).toLocaleString('en-IN')}</span>
+                  <span>Initial Move-In Expense</span>
+                  <span id="move-in-total-amount">₹${(cost.monthlyTotal + cost.deposit).toLocaleString('en-IN')}</span>
                 </div>
             </section>
 
@@ -806,6 +849,54 @@
       document.querySelectorAll('[data-cost-appliance], input[name="commute-mode"]').forEach(input => {
         input.addEventListener('change', () => updateTrueCostCalculator(item));
       });
+      ['slider-base-rent', 'slider-mess', 'slider-electricity', 'slider-maintenance', 'slider-deposit'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', () => updateTrueCostCalculator(item));
+      });
+      document.getElementById('scan-property-rules-btn')?.addEventListener('click', () => {
+        window.RentDirectAI?.openClauseAnalyzer(`${item.description || ''}\nRules: ${item.rules || ''}`.trim());
+      });
+
+      // 360° Virtual Room Tour Tab + Pannellum Integration
+      let pannellumInstance = null;
+      const tabPhoto = document.getElementById('tab-photo-gallery');
+      const tab360 = document.getElementById('tab-360-tour');
+      const photoPanel = document.getElementById('photo-gallery-panel');
+      const tourPanel = document.getElementById('tour-360-panel');
+
+      tabPhoto?.addEventListener('click', () => {
+        tabPhoto.classList.add('active');
+        tab360?.classList.remove('active');
+        if (photoPanel) photoPanel.style.display = 'grid';
+        if (tourPanel) tourPanel.style.display = 'none';
+      });
+
+      tab360?.addEventListener('click', () => {
+        tab360.classList.add('active');
+        tabPhoto?.classList.remove('active');
+        if (photoPanel) photoPanel.style.display = 'none';
+        if (tourPanel) tourPanel.style.display = 'block';
+
+        if (!pannellumInstance) {
+          const viewerEl = document.getElementById('panorama-360-viewer');
+          const panoUrl = item.panoramaImage || 'https://pannellum.org/images/alma.jpg';
+          if (window.pannellum && viewerEl) {
+            try {
+              pannellumInstance = window.pannellum.viewer('panorama-360-viewer', {
+                type: 'equirectangular',
+                panorama: panoUrl,
+                autoLoad: true,
+                autoRotate: -2,
+                showControls: true,
+                compass: false
+              });
+            } catch (err) {
+              viewerEl.innerHTML = `<div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; padding:1.5rem; text-align:center; background:url('${mainImg}') center/cover;"><div style="background:rgba(15,23,42,0.78); padding:1rem 1.25rem; border-radius:12px;"><strong>360° Interactive Preview</strong><p style="font-size:0.82rem; margin-top:0.3rem;">Panorama fallback active for offline viewing.</p></div></div>`;
+            }
+          } else if (viewerEl) {
+            viewerEl.innerHTML = `<div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; padding:1.5rem; text-align:center; background:url('${mainImg}') center/cover;"><div style="background:rgba(15,23,42,0.78); padding:1rem 1.25rem; border-radius:12px;"><strong>360° Room Preview</strong><p style="font-size:0.82rem; margin-top:0.3rem;">Viewing room preview in offline fallback mode.</p></div></div>`;
+          }
+        }
+      });
       document.getElementById('visit-inquiry-form').addEventListener('submit', event => {
         handleInquirySubmit(event, item);
       });
@@ -831,10 +922,48 @@
         ])
       );
       const commuteMode = document.querySelector('input[name="commute-mode"]:checked')?.value || 'walk';
-      const cost = RentDirectUI.getTrueCostBreakdown(property, { appliances, commuteMode });
-      document.getElementById('true-cost-utilities').textContent = `₹${cost.utilities.toLocaleString('en-IN')} /mo`;
-      document.getElementById('true-cost-commute').textContent = `₹${cost.commute.toLocaleString('en-IN')} /mo`;
-      document.getElementById('true-cost-monthly-total').textContent = `₹${cost.monthlyTotal.toLocaleString('en-IN')} /mo`;
+      const baseCost = RentDirectUI.getTrueCostBreakdown(property, { appliances, commuteMode });
+
+      const sliderRent = Number(document.getElementById('slider-base-rent')?.value ?? baseCost.baseRent);
+      const sliderMess = Number(document.getElementById('slider-mess')?.value ?? baseCost.messCharge);
+      const sliderElec = Number(document.getElementById('slider-electricity')?.value ?? baseCost.utilities);
+      const sliderMaint = Number(document.getElementById('slider-maintenance')?.value ?? baseCost.maintenanceCharge);
+      const sliderDeposit = Number(document.getElementById('slider-deposit')?.value ?? baseCost.deposit);
+
+      const rates = window.RENTDIRECT_CONFIG?.TRUE_COST?.applianceMonthly || {};
+      const applianceExtra =
+        (appliances.ac ? rates.ac || 0 : 0) +
+        (appliances.geyser ? rates.geyser || 0 : 0) +
+        (appliances.cooler ? rates.cooler || 0 : 0);
+
+      const utilities = sliderElec + applianceExtra;
+      const monthlyTotal = sliderRent + sliderMess + sliderMaint + utilities + baseCost.commute;
+      const cost = {
+        ...baseCost,
+        baseRent: sliderRent,
+        messCharge: sliderMess,
+        maintenanceCharge: sliderMaint,
+        utilities,
+        monthlyTotal,
+        deposit: sliderDeposit
+      };
+
+      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setText('val-base-rent', `₹${sliderRent.toLocaleString('en-IN')}`);
+      setText('val-mess', `₹${sliderMess.toLocaleString('en-IN')}`);
+      setText('val-electricity', `₹${sliderElec.toLocaleString('en-IN')}`);
+      setText('val-maintenance', `₹${sliderMaint.toLocaleString('en-IN')}`);
+      setText('val-deposit', `₹${sliderDeposit.toLocaleString('en-IN')}`);
+
+      setText('true-cost-base-rent', `₹${cost.baseRent.toLocaleString('en-IN')} /mo`);
+      setText('true-cost-mess', `₹${cost.messCharge.toLocaleString('en-IN')} /mo`);
+      setText('true-cost-maintenance', `₹${cost.maintenanceCharge.toLocaleString('en-IN')} /mo`);
+      setText('true-cost-utilities', `₹${cost.utilities.toLocaleString('en-IN')} /mo`);
+      setText('true-cost-commute', `₹${cost.commute.toLocaleString('en-IN')} /mo`);
+      setText('true-cost-monthly-total', `₹${cost.monthlyTotal.toLocaleString('en-IN')} /mo`);
+      setText('move-in-first-month', `₹${cost.monthlyTotal.toLocaleString('en-IN')}`);
+      setText('move-in-deposit', `₹${cost.deposit.toLocaleString('en-IN')}`);
+      setText('move-in-total-amount', `₹${(cost.monthlyTotal + cost.deposit).toLocaleString('en-IN')}`);
       return { appliances, commuteMode, cost };
     }
 

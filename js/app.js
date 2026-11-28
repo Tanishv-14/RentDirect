@@ -1576,7 +1576,34 @@ function renderCompareTableContent(ids, propMap) {
     return '👥 Daytime visitors permitted in common area (No overnight guests)';
   };
 
+  const compareWeights = window._rdCompareWeights || (window._rdCompareWeights = { budget: 40, distance: 30, safety: 30 });
+  const scoredMatches = window.RentDirectAI?.computeWeightedMatches
+    ? window.RentDirectAI.computeWeightedMatches(selectedProps, compareWeights)
+    : selectedProps.map(p => ({ property: p, matchPercent: 85, isBestPick: false }));
+  const matchById = new Map(scoredMatches.map(m => [m.property.id, m]));
+
   const tableHTML = `
+    <div class="ai-match-weights-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <strong style="font-size:0.88rem; color:var(--brand-neutral);">✨ AI Weighted Match Scorer</strong>
+        <span style="font-size:0.75rem; color:var(--text-secondary);">Drag sliders to re-rank PGs by your priorities</span>
+      </div>
+      <div class="ai-match-weights-grid">
+        <div class="ai-weight-slider-box">
+          <label for="ai-w-budget"><span>Budget Weight</span><span id="ai-w-budget-val">${compareWeights.budget}%</span></label>
+          <input type="range" id="ai-w-budget" min="0" max="100" value="${compareWeights.budget}" />
+        </div>
+        <div class="ai-weight-slider-box">
+          <label for="ai-w-distance"><span>Distance Weight</span><span id="ai-w-distance-val">${compareWeights.distance}%</span></label>
+          <input type="range" id="ai-w-distance" min="0" max="100" value="${compareWeights.distance}" />
+        </div>
+        <div class="ai-weight-slider-box">
+          <label for="ai-w-safety"><span>Safety / Verification</span><span id="ai-w-safety-val">${compareWeights.safety}%</span></label>
+          <input type="range" id="ai-w-safety" min="0" max="100" value="${compareWeights.safety}" />
+        </div>
+      </div>
+    </div>
+
     <table class="compare-table">
       <thead>
         <tr>
@@ -1586,10 +1613,15 @@ function renderCompareTableContent(ids, propMap) {
           </th>
           ${selectedProps.map(p => {
             const review = getPropertyReviewBadge(p);
+            const matchInfo = matchById.get(p.id) || { matchPercent: 85, isBestPick: false };
             return `
               <th>
                 <div class="compare-property-header">
                   <img src="${p.images[0]}" alt="${p.title}" class="compare-property-img" />
+                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; margin-bottom:0.25rem;">
+                    <span class="ai-match-badge" data-ai-match-id="${p.id}">✨ ${matchInfo.matchPercent}% AI Match</span>
+                    <span class="ai-best-pick-badge" data-ai-best-id="${p.id}" style="display:${matchInfo.isBestPick ? 'inline-flex' : 'none'};">🏆 AI Best Value Pick</span>
+                  </div>
                   <div class="compare-property-title">${p.title}</div>
                   <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.2rem;">
                     <span class="compare-pill-tag" style="background: var(--brand-secondary-light); color: var(--brand-secondary);">
@@ -1781,6 +1813,25 @@ function renderCompareTableContent(ids, propMap) {
   `;
 
   wrapper.innerHTML = tableHTML;
+
+  // Bind live AI Weighted Match sliders
+  ['budget', 'distance', 'safety'].forEach(key => {
+    const slider = document.getElementById(`ai-w-${key}`);
+    const label = document.getElementById(`ai-w-${key}-val`);
+    if (!slider) return;
+    slider.addEventListener('input', () => {
+      compareWeights[key] = Number(slider.value);
+      if (label) label.textContent = `${slider.value}%`;
+      if (!window.RentDirectAI?.computeWeightedMatches) return;
+      const updated = window.RentDirectAI.computeWeightedMatches(selectedProps, compareWeights);
+      updated.forEach(m => {
+        const badge = wrapper.querySelector(`[data-ai-match-id="${m.property.id}"]`);
+        const best = wrapper.querySelector(`[data-ai-best-id="${m.property.id}"]`);
+        if (badge) badge.textContent = `✨ ${m.matchPercent}% AI Match`;
+        if (best) best.style.display = m.isBestPick ? 'inline-flex' : 'none';
+      });
+    });
+  });
 }
 
 function initCompareSystem() {
