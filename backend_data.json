@@ -410,7 +410,7 @@
       ],
       "verified": false,
       "verificationStatus": "pending",
-      "rating": 4.0,
+      "rating": 4,
       "reviewsCount": 14,
       "owner": {
         "name": "Mahesh Gupta",
@@ -422,25 +422,25 @@
       "rules": "10:30 PM curfew, 1-month notice period."
     },
     {
-      "id": "rd-mriirs-01",
-      "title": "Aravali Heights Student Living",
-      "collegeId": "mriirs",
-      "collegeName": "Manav Rachna (MRIIRS / MRU)",
-      "distanceToCollege": "350m from MRIIRS Gate 2",
+      "id": "rd-fbd-01",
+      "title": "Aravalli Nest Boys PG",
+      "collegeId": "ymca",
+      "collegeName": "J.C. Bose University of Science & Technology (YMCA)",
+      "distanceToCollege": "0.8 km (10 min walk to YMCA)",
+      "latitude": 28.3652,
+      "longitude": 77.3195,
       "gender": "boys",
       "roomTypes": [
-        "Single",
-        "Double Sharing",
-        "Triple Sharing"
+        "Double Sharing (AC)"
       ],
-      "price": 7500,
-      "priceMax": 13000,
-      "securityDeposit": 7500,
-      "reviewStatus": "reviewed",
-      "price_flag": false,
-      "duplicate_flag": false,
-      "duplicate_matches": [],
-      "address": "Plot 82, Sector 43, Surajkund Road, Faridabad",
+      "price": 8000,
+      "priceMax": 10500,
+      "securityDeposit": 8000,
+      "messCharge": 0,
+      "maintenanceCharge": 500,
+      "utilitiesEstimate": 1100,
+      "noticePeriod": "1 Month (3-month lock-in)",
+      "address": "Sector 7D (Near Escorts Mujesar Metro), Faridabad",
       "images": [
         "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
         "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80"
@@ -457,36 +457,41 @@
       ],
       "verified": true,
       "verificationStatus": "verified",
-      "rating": 4.8,
-      "reviewsCount": 34,
-      "owner": {
-        "name": "Ramesh Chawla",
-        "phone": "+91 98101 23456",
-        "email": "ramesh@rentdirect.com",
-        "verified": true
-      },
-      "description": "Premier student residency specifically tailored for Manav Rachna students. Located just 4 minutes on foot from campus gate.",
-      "rules": "Gate closes at 10:00 PM. Visitors allowed in common reception room only. No smoking on premises."
-    },
-    {
-      "id": "rd-mriirs-02",
-      "title": "Saraswati Girls Executive PG",
-      "collegeId": "mriirs",
-      "collegeName": "Manav Rachna (MRIIRS / MRU)",
-      "distanceToCollege": "500m from Manav Rachna Campus",
-      "gender": "girls",
-      "roomTypes": [
-        "Single",
-        "Double Sharing"
-      ],
-      "price": 8500,
-      "priceMax": 14500,
-      "securityDeposit": 8500,
       "reviewStatus": "reviewed",
       "price_flag": false,
+      "rating": 4.7,
+      "reviewsCount": 31,
+      "owner": {
+        "name": "Rajesh Sharma",
+        "phone": "+91 98102 34567",
+        "email": "aravalli.nest@rentdirect.com",
+        "verified": true
+      },
+      "description": "Owner ID & Property Verified. Double sharing AC room in Sector 7D near Escorts Mujesar Metro (10 min walk to YMCA). Base rent ₹8,000/mo (Confirmed) includes Food/Mess (3 meals). Maintenance ₹500/mo confirmed, Electricity ₹10/unit (~₹1,100/mo est.), Security Deposit ₹8,000 (Refundable).",
+      "rules": "10:30 PM gate curfew, 3-month lock-in, zero brokerage.",
       "duplicate_flag": false,
-      "duplicate_matches": [],
-      "address": "H.No 120, Charmwood Village / Sector 43 Link, Faridabad",
+      "duplicate_matches": []
+    },
+    {
+      "id": "rd-fbd-02",
+      "title": "Greenfields Scholars Girls Residency",
+      "collegeId": "mriirs",
+      "collegeName": "Manav Rachna International Institute (MRIIRS & MRU)",
+      "distanceToCollege": "1.4 km (5 min e-rickshaw to Manav Rachna)",
+      "latitude": 28.4545,
+      "longitude": 77.2928,
+      "gender": "girls",
+      "roomTypes": [
+        "Double Sharing (AC + Attached Balcony)"
+      ],
+      "price": 9800,
+      "priceMax": 13500,
+      "securityDeposit": 9800,
+      "messCharge": 0,
+      "maintenanceCharge": 0,
+      "utilitiesEstimate": 1400,
+      "noticePeriod": "1 Month",
+      "address": "Greenfields Colony, Block B, Faridabad",
       "images": [
         "https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?auto=format&fit=crop&w=800&q=80",
         "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80"
@@ -503,60 +508,216 @@
       ],
       "verified": true,
       "verificationStatus": "verified",
-      "rating": 4.9,
-      "reviewsCount": 42,
-      "owner": {
-        "name": "Sunita Mehra",
-        "phone": "+91 98188 76543",
-        "email": "sunita.girls@example.com",
-        "verified": true
-      },
-      "description": "Safe, premium girls student accommodation with 24/7 female warden presence and biometric access near MRIIRS.",
-      "rules": "Entry timing 9:30 PM. Prior leave intimation required for outstation travel."
-    },
-    {
-      "id": "rd-ymca-01",
-      "title": "Metro View Co-Living Hub",
-      "collegeId": "ymca",
-      "collegeName": "J.C. Bose UST (YMCA)",
-      "distanceToCollege": "600m from JC Bose YMCA Gate",
-      "gender": "boys",
-      "roomTypes": [
-        "Double Sharing",
-        "Triple Sharing"
-      ],
-      "price": 6000,
-      "priceMax": 9500,
-      "securityDeposit": 6000,
       "reviewStatus": "reviewed",
       "price_flag": false,
+      "rating": 4.9,
+      "reviewsCount": 46,
+      "owner": {
+        "name": "Sunita Mehra (Warden on-site)",
+        "phone": "+91 98188 76543",
+        "email": "greenfields.girls@rentdirect.com",
+        "verified": true
+      },
+      "description": "Owner ID & Property Verified. Double sharing AC + Attached Balcony in Greenfields Colony, Block B (5 min e-rickshaw to Manav Rachna). Food/Mess (4 meals), Wi-Fi & Housekeeping included. Electricity ₹11/unit (~₹1,400/mo est.), Security Deposit ₹9,800 (Refundable).",
+      "rules": "9:30 PM gate curfew, female warden on-site, biometric entry.",
       "duplicate_flag": false,
-      "duplicate_matches": [],
-      "address": "Street 4, Sector 7 near Escorts Metro, Faridabad",
+      "duplicate_matches": []
+    },
+    {
+      "id": "rd-fbd-03",
+      "title": "Surajkund Vista Co-Living",
+      "collegeId": "mriirs",
+      "collegeName": "Manav Rachna International Institute (MRIIRS & MRU)",
+      "distanceToCollege": "1.9 km (7 min auto to Manav Rachna)",
+      "latitude": 28.4612,
+      "longitude": 77.289,
+      "gender": "unisex",
+      "roomTypes": [
+        "Single Private Room (AC)"
+      ],
+      "price": 13000,
+      "priceMax": 16000,
+      "securityDeposit": 13000,
+      "messCharge": 2500,
+      "maintenanceCharge": 0,
+      "utilitiesEstimate": 1700,
+      "noticePeriod": "1 Month (6-month lock-in)",
+      "address": "Charmwood Village, Sector 39, Faridabad",
       "images": [
-        "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80"
+        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Air Conditioner (AC)",
+        "Attached Washroom",
+        "Biometric Entry",
+        "Power Backup",
+        "Washing Machine",
+        "RO Water",
+        "CCTV Security"
+      ],
+      "verified": true,
+      "verificationStatus": "verified",
+      "reviewStatus": "reviewed",
+      "price_flag": false,
+      "rating": 4.8,
+      "reviewsCount": 25,
+      "owner": {
+        "name": "Vikram Batra",
+        "phone": "+91 99990 11223",
+        "email": "surajkund.vista@rentdirect.com",
+        "verified": true
+      },
+      "description": "Verified + Zero Brokerage. Single private AC room in Charmwood Village, Sector 39 (7 min auto to Manav Rachna). Electricity ₹12/unit (~₹1,700/mo est.), Food/Mess Optional (+₹2,500/mo), Security Deposit ₹13,000, Setup Fee ₹1,000.",
+      "rules": "24/7 access (no curfew), 6-month lock-in, 1-month notice period.",
+      "duplicate_flag": false,
+      "duplicate_matches": []
+    },
+    {
+      "id": "rd-fbd-04",
+      "title": "Sector 10 Student House",
+      "collegeId": "ymca",
+      "collegeName": "J.C. Bose University of Science & Technology (YMCA)",
+      "distanceToCollege": "1.3 km (6 min auto to YMCA)",
+      "latitude": 28.3735,
+      "longitude": 77.324,
+      "gender": "boys",
+      "roomTypes": [
+        "Triple Sharing (Non-AC / Cooler)"
+      ],
+      "price": 6200,
+      "priceMax": 8000,
+      "securityDeposit": 6200,
+      "messCharge": 0,
+      "maintenanceCharge": 400,
+      "utilitiesEstimate": 650,
+      "noticePeriod": "1 Month",
+      "address": "Sector 10 Market Road, Faridabad",
+      "images": [
+        "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "3 Times Meals",
+        "RO Water",
+        "Study Table",
+        "Power Backup"
+      ],
+      "verified": true,
+      "verificationStatus": "verified",
+      "reviewStatus": "reviewed",
+      "price_flag": false,
+      "rating": 4.5,
+      "reviewsCount": 22,
+      "owner": {
+        "name": "Kuldeep Rawat",
+        "phone": "+91 97110 54321",
+        "email": "sector10.house@rentdirect.com",
+        "verified": true
+      },
+      "description": "Owner ID & Property Verified. Triple sharing Non-AC / Cooler room on Sector 10 Market Road (6 min auto to YMCA). Food/Mess included, Laundry ₹400/mo optional, Electricity ₹9/unit (~₹650/mo est.), Security Deposit ₹6,200.",
+      "rules": "11:00 PM curfew, 1-month notice period, direct owner listing.",
+      "duplicate_flag": false,
+      "duplicate_matches": []
+    },
+    {
+      "id": "rd-fbd-05",
+      "title": "Neharpar Comforts PG",
+      "collegeId": "lingayas",
+      "collegeName": "Lingaya's Vidyapeeth",
+      "distanceToCollege": "3.2 km (10 min college shuttle/auto)",
+      "latitude": 28.4015,
+      "longitude": 77.358,
+      "gender": "unisex",
+      "roomTypes": [
+        "Double Sharing (AC)"
+      ],
+      "price": 7500,
+      "priceMax": 10000,
+      "securityDeposit": 7500,
+      "messCharge": 2000,
+      "maintenanceCharge": 300,
+      "utilitiesEstimate": 1200,
+      "noticePeriod": "1 Month (2-month lock-in)",
+      "address": "Sector 81, Greater Faridabad",
+      "images": [
+        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Air Conditioner (AC)",
+        "Power Backup",
+        "RO Water",
+        "CCTV Security"
+      ],
+      "verified": false,
+      "verificationStatus": "pending",
+      "reviewStatus": "unverified",
+      "price_flag": false,
+      "rating": 4.1,
+      "reviewsCount": 15,
+      "owner": {
+        "name": "Anand Singh",
+        "phone": "+91 98730 44556",
+        "email": "neharpar.comforts@example.com",
+        "verified": false
+      },
+      "description": "Flagged: Mess Extra (Looks Cheap Upfront). Co-Ed PG with separate wings in Sector 81, Greater Faridabad (near Lingaya's / ACEM). Base rent ₹7,500/mo excludes Food/Mess (+₹2,000/mo extra), Power Backup ₹300/mo, Electricity ₹10/unit (~₹1,200/mo est.). Security Deposit ₹7,500.",
+      "rules": "10:30 PM curfew, 2-month lock-in.",
+      "duplicate_flag": false,
+      "duplicate_matches": []
+    },
+    {
+      "id": "rd-fbd-06",
+      "title": "NIT Elite Girls Hostel",
+      "collegeId": "davim",
+      "collegeName": "DAV Institute of Management (DAVIM) & Pt. JLN Govt. College",
+      "distanceToCollege": "1.1 km (5 min e-rickshaw)",
+      "latitude": 28.396,
+      "longitude": 77.3025,
+      "gender": "girls",
+      "roomTypes": [
+        "Double Sharing (AC)"
+      ],
+      "price": 7800,
+      "priceMax": 10500,
+      "securityDeposit": 7800,
+      "messCharge": 0,
+      "maintenanceCharge": 0,
+      "utilitiesEstimate": 1000,
+      "noticePeriod": "1 Month",
+      "address": "NIT 5, Near Rose Garden, Faridabad",
+      "images": [
+        "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"
       ],
       "amenities": [
         "Wi-Fi",
         "3 Times Meals",
         "Air Conditioner (AC)",
         "Attached Washroom",
-        "Power Backup",
-        "RO Water",
-        "Study Table"
+        "CCTV Security",
+        "RO Water"
       ],
       "verified": true,
       "verificationStatus": "verified",
-      "rating": 4.6,
-      "reviewsCount": 29,
+      "reviewStatus": "reviewed",
+      "price_flag": false,
+      "rating": 4.7,
+      "reviewsCount": 28,
       "owner": {
-        "name": "Kuldeep Rawat",
-        "phone": "+91 97110 54321",
-        "email": "kuldeep.metro@example.com",
+        "name": "Neeta Arora",
+        "phone": "+91 98115 88990",
+        "email": "nit.elite@rentdirect.com",
         "verified": true
       },
-      "description": "Budget-friendly, highly popular PG among JC Bose (YMCA) engineering students. Quick walking distance to Metro station.",
-      "rules": "No loud music after 11 PM. Cleanliness in shared spaces expected."
+      "description": "Verified + Move-In Checklist Ready. Double sharing AC room in NIT 5 near Rose Garden (5 min e-rickshaw to DAVIM / Pt. JLN Govt. College). Food/Mess included, Zero Brokerage, Electricity ₹10/unit (~₹1,000/mo est.), Security Deposit ₹7,800.",
+      "rules": "10:00 PM curfew, parents visitor pass supported.",
+      "duplicate_flag": false,
+      "duplicate_matches": []
     }
   ],
   "notifications": [],
