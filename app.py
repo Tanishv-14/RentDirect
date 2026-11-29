@@ -396,10 +396,25 @@ def register_owner():
     save_db(DB)
     return jsonify({"success": True, "owner": record})
 
+def sanitize_tour360(raw_tour):
+    if not isinstance(raw_tour, dict):
+        return None
+    allowed_keys = ('bedroom', 'washroom', 'dining', 'common')
+    cleaned = {}
+    for key in allowed_keys:
+        val = raw_tour.get(key)
+        if isinstance(val, str):
+            url = val.strip()
+            if url.lower().startswith('https://') and len(url) > 8:
+                cleaned[key] = url
+    return cleaned or None
+
+
 @app.route('/api/properties', methods=['POST'])
 def create_property():
     data = request.get_json() or {}
     prop_id = f"rd-{int(datetime.datetime.now().timestamp())}"
+    tour360 = sanitize_tour360(data.get('tour360'))
     
     # Crucial Business Logic:
     # Newly submitted owner properties CANNOT be verified by the owner.
@@ -431,6 +446,8 @@ def create_property():
         "inspectionWindow": None,
         "facilityChecklist": []
     }
+    if tour360:
+        new_prop["tour360"] = tour360
 
     DB['properties'].insert(0, new_prop)
     compute_property_flags(DB['properties'])

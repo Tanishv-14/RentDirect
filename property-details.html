@@ -6,7 +6,7 @@
   <meta name="referrer" content="origin-when-cross-origin">
   <title>Rent Direct | Property Details</title>
   <meta name="description" content="View verified student PG details, room photos, monthly rent, and direct owner contact.">
-  <link rel="stylesheet" href="css/style.css?v=2.4">
+  <link rel="stylesheet" href="css/style.css?v=2.5">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -527,6 +527,31 @@
 
       const roomTypesText = (item.roomTypes || ['Single', 'Double Sharing']).join(' • ');
 
+      const hasTour = Boolean(window.RentDirect360?.has360Tour?.(item));
+      const tourTabsMarkup = hasTour ? `
+          <!-- Gallery / 360° Tour Tabs -->
+          <div class="gallery-tabs" role="tablist" aria-label="Property media view">
+            <button type="button" class="gallery-tab-btn active" id="tab-photo-gallery" role="tab" aria-selected="true">📷 Photo Gallery</button>
+            <button type="button" class="gallery-tab-btn" id="tab-360-tour" role="tab" aria-selected="false">🌐 360° Virtual Room Tour</button>
+          </div>
+      ` : '';
+      const tourPanelMarkup = hasTour ? `
+          <!-- 360° Virtual Room Tour -->
+          <div id="tour-360-panel" style="display: none; margin-bottom: 2rem;" aria-label="Interactive 360 degree room panorama">
+            <div class="tour-value-banner" style="border: 1px solid var(--border-color); border-bottom: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+              <span id="details-tour-source-label"></span>
+              <button type="button" id="details-shortlist-btn" class="btn btn-secondary btn-sm" data-shortlist-id="${item.id}">⭐ Shortlist for Final Visit</button>
+            </div>
+            <div class="panorama-container" style="margin-bottom: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg);">
+              <div class="tour-tip-banner">
+                Drag or swipe to look 360° around the room
+              </div>
+              <div id="panorama-360-viewer" style="width: 100%; height: 100%;"></div>
+              <div class="tour-room-pills" id="details-tour-room-pills" role="group" aria-label="Switch 360 room view"></div>
+            </div>
+          </div>
+      ` : '';
+
       const content = `
         <!-- LEFT COLUMN: PHOTOS & PROPERTY INFORMATION -->
         <div>
@@ -574,11 +599,7 @@
             </p>
           </div>
 
-          <!-- Gallery / 360° Tour Tabs -->
-          <div class="gallery-tabs" role="tablist" aria-label="Property media view">
-            <button type="button" class="gallery-tab-btn active" id="tab-photo-gallery" role="tab" aria-selected="true">📷 Photo Gallery</button>
-            <button type="button" class="gallery-tab-btn" id="tab-360-tour" role="tab" aria-selected="false">🌐 360° Virtual Room Tour</button>
-          </div>
+          ${tourTabsMarkup}
 
           <!-- Photo Gallery -->
           <div class="gallery-grid" id="photo-gallery-panel">
@@ -595,24 +616,7 @@
             </div>
           </div>
 
-          <!-- 360° Virtual Room Tour -->
-          <div id="tour-360-panel" style="display: none; margin-bottom: 2rem;" aria-label="Interactive 360 degree room panorama">
-            <div class="tour-value-banner" style="border: 1px solid var(--border-color); border-bottom: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
-              <span>⏱️ Inspect remotely before visiting — saves ~3 hrs of travel &amp; ₹300+ in auto fares per PG shortlist</span>
-              <button type="button" id="details-shortlist-btn" class="btn btn-secondary btn-sm" data-shortlist-id="${item.id}">⭐ Shortlist for Final Visit</button>
-            </div>
-            <div class="panorama-container" style="margin-bottom: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg);">
-              <div class="tour-tip-banner">
-                Drag or swipe to look 360° around the room • Click hotspots to inspect amenities
-              </div>
-              <div id="panorama-360-viewer" style="width: 100%; height: 100%;"></div>
-              <div class="tour-room-pills" id="details-tour-room-pills" role="group" aria-label="Switch 360 room view">
-                <button type="button" class="tour-room-pill active" data-room-key="bedroom">1. Bedroom &amp; Study Setup</button>
-                <button type="button" class="tour-room-pill" data-room-key="washroom">2. Attached Washroom &amp; Balcony</button>
-                <button type="button" class="tour-room-pill" data-room-key="dining">3. Common Mess / Dining Area</button>
-              </div>
-            </div>
-          </div>
+          ${tourPanelMarkup}
 
           <section class="property-map-card" aria-labelledby="property-map-title">
             <h2 id="property-map-title">PG location &amp; nearby campuses</h2>
@@ -893,6 +897,7 @@
       }
 
       function open360TourTab() {
+        if (!hasTour) return;
         tab360?.classList.add('active');
         tabPhoto?.classList.remove('active');
         if (photoPanel) photoPanel.style.display = 'none';
@@ -901,8 +906,8 @@
           detailsTourHandle = window.RentDirect360.mountViewer({
             viewerId: 'panorama-360-viewer',
             pillsContainer: document.getElementById('details-tour-room-pills'),
-            property: item,
-            initialRoom: 'bedroom'
+            labelEl: document.getElementById('details-tour-source-label'),
+            property: item
           });
         }
       }
@@ -916,7 +921,7 @@
 
       tab360?.addEventListener('click', open360TourTab);
 
-      if (new URLSearchParams(window.location.search).get('tour') === '360') {
+      if (hasTour && new URLSearchParams(window.location.search).get('tour') === '360') {
         open360TourTab();
       }
       document.getElementById('visit-inquiry-form').addEventListener('submit', event => {

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rent Direct | PG Owner Registration</title>
   <meta name="description" content="List your student PG step-by-step for free. Connect directly with college students with zero brokerage.">
-  <link rel="stylesheet" href="css/style.css?v=2.3">
+  <link rel="stylesheet" href="css/style.css?v=2.5">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -522,6 +523,49 @@
               />
               <div class="field-hint">Leave blank to use an aesthetic default student accommodation photo.</div>
             </div>
+
+            <!-- Optional 360° Virtual Tour URLs -->
+            <div class="form-field" style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <label style="margin: 0; font-weight: 800; color: var(--brand-neutral);">🌐 360° Virtual Tour Photos (Optional)</label>
+                <button type="button" id="btn-preview-360" class="btn btn-outline btn-sm">Preview 360° Tour</button>
+              </div>
+              <p class="field-hint" style="margin-bottom: 0.85rem;">
+                Use direct <strong>https://</strong> links to 2:1 equirectangular photos (ideally 4096×2048). The image host must allow cross-origin (CORS) loading.
+              </p>
+
+              <div class="form-grid-2">
+                <div>
+                  <label for="prop-tour-bedroom" style="font-size: 0.82rem;">Bedroom 360° URL</label>
+                  <input type="url" id="prop-tour-bedroom" class="form-control" placeholder="https://example.com/bedroom-360.jpg" />
+                </div>
+                <div>
+                  <label for="prop-tour-washroom" style="font-size: 0.82rem;">Washroom 360° URL</label>
+                  <input type="url" id="prop-tour-washroom" class="form-control" placeholder="https://example.com/washroom-360.jpg" />
+                </div>
+                <div>
+                  <label for="prop-tour-dining" style="font-size: 0.82rem;">Dining 360° URL</label>
+                  <input type="url" id="prop-tour-dining" class="form-control" placeholder="https://example.com/dining-360.jpg" />
+                </div>
+                <div>
+                  <label for="prop-tour-common" style="font-size: 0.82rem;">Common Area 360° URL</label>
+                  <input type="url" id="prop-tour-common" class="form-control" placeholder="https://example.com/common-360.jpg" />
+                </div>
+              </div>
+
+              <div id="owner-tour-error" style="color: var(--status-danger); font-size: 0.84rem; margin-top: 0.6rem; display: none;"></div>
+
+              <div id="owner-360-preview-box" style="display: none; margin-top: 0.85rem;">
+                <div class="tour-value-banner" style="border: 1px solid var(--border-color); border-bottom: none; border-radius: var(--radius-md) var(--radius-md) 0 0;">
+                  <span id="owner-preview-source-label">360° photos supplied by the owner</span>
+                </div>
+                <div class="panorama-container" style="height: 300px; margin-bottom: 0; border-radius: 0 0 var(--radius-md) var(--radius-md);">
+                  <div class="tour-tip-banner">Drag or swipe to look 360° around the room</div>
+                  <div id="owner-360-viewer" style="width: 100%; height: 100%;"></div>
+                  <div class="tour-room-pills" id="owner-360-room-pills" role="group" aria-label="Preview room switch"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="wizard-nav-btns">
@@ -592,7 +636,9 @@
   <script src="js/config.js"></script>
   <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/tour-360.js"></script>
 
   <script>
     // State Tracking
@@ -806,9 +852,65 @@
       setOwnerStep(4);
     });
 
+    let ownerTourHandle = null;
+    function collectValidatedTour360() {
+      const tourInputs = {
+        bedroom: document.getElementById('prop-tour-bedroom')?.value.trim() || '',
+        washroom: document.getElementById('prop-tour-washroom')?.value.trim() || '',
+        dining: document.getElementById('prop-tour-dining')?.value.trim() || '',
+        common: document.getElementById('prop-tour-common')?.value.trim() || ''
+      };
+      const errorEl = document.getElementById('owner-tour-error');
+      const tour = {};
+      for (const [room, url] of Object.entries(tourInputs)) {
+        if (!url) continue;
+        if (!window.RentDirect360?.isHttpsUrl(url)) {
+          if (errorEl) {
+            errorEl.textContent = `⚠️ Invalid URL for ${room}: only direct https:// links are allowed.`;
+            errorEl.style.display = 'block';
+          }
+          return { valid: false, tour: null };
+        }
+        tour[room] = url;
+      }
+      if (errorEl) errorEl.style.display = 'none';
+      return { valid: true, tour: Object.keys(tour).length ? tour : null };
+    }
+
+    document.getElementById('btn-preview-360')?.addEventListener('click', () => {
+      const { valid, tour } = collectValidatedTour360();
+      const errorEl = document.getElementById('owner-tour-error');
+      const previewBox = document.getElementById('owner-360-preview-box');
+      if (!valid) {
+        if (previewBox) previewBox.style.display = 'none';
+        return;
+      }
+      if (!tour) {
+        if (errorEl) {
+          errorEl.textContent = '⚠️ Enter at least one https:// 360° photo URL above to preview.';
+          errorEl.style.display = 'block';
+        }
+        if (previewBox) previewBox.style.display = 'none';
+        return;
+      }
+      if (previewBox) previewBox.style.display = 'block';
+      ownerTourHandle?.destroy?.();
+      ownerTourHandle = window.RentDirect360?.mountViewer({
+        viewerId: 'owner-360-viewer',
+        pillsContainer: document.getElementById('owner-360-room-pills'),
+        labelEl: document.getElementById('owner-preview-source-label'),
+        property: { tour360: tour, isDemoTour: false }
+      });
+    });
+
     // FINAL SUBMIT (Step 5)
     document.getElementById('owner-listing-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const tourCheck = collectValidatedTour360();
+      if (!tourCheck.valid) {
+        return;
+      }
+
       const submitBtn = document.getElementById('owner-submit-btn');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Publishing listing...';
@@ -845,6 +947,7 @@
         rules: document.getElementById('prop-rules').value.trim() || 'Gate closes at 10:00 PM. No loud noise after 11 PM.',
         description: document.getElementById('prop-desc').value.trim() || 'Clean, comfortable student accommodation close to campus.',
         images: images,
+        ...(tourCheck.tour ? { tour360: tourCheck.tour } : {}),
         owner: {
           name: document.getElementById('owner-name').value.trim(),
           phone: document.getElementById('owner-phone').value.trim(),

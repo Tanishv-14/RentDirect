@@ -102,6 +102,17 @@ The Live Database Inspector refreshes from the backend when available and mirror
 
 Property cards and detail pages show the monthly Base Rent, Mess (₹2,500), and Maintenance (₹500) alongside estimated utilities. Fixed charges use **[CONFIRMED]** for reviewed listings and **[OWNER STATED]** until review. The detail-page calculator estimates appliance usage (AC ₹1,400, geyser ₹350, cooler ₹250 per month) and commute (Walk ₹0 or Auto / Metro ₹1,800 per month); actual bills and travel costs may vary. Upfront move-in cash is calculated as one month of base rent + security deposit + ₹0 brokerage.
 
+---
+
+## 🌐 360° Virtual Tour (How PG Owners Add a Tour)
+
+PG owners can optionally attach 360° room panoramas in **Step 5** of [`owner-register.html`](file:///c:/Users/HP/Downloads/RentDirect/owner-register.html):
+
+1. Capture 2:1 equirectangular panorama photos (ideally `4096×2048`) for any of the four supported rooms: **Bedroom**, **Washroom**, **Dining**, or **Common Area**.
+2. Host the images on an `https://` URL that allows cross-origin (`CORS`) loading.
+3. Paste the direct `https://` URLs into the optional **360° Virtual Tour Photos** inputs in Step 5 and click **Preview 360° Tour** to verify them in the Pannellum viewer before publishing.
+4. Listings with owner-supplied tours display **"360° photos supplied by the owner"**; pre-seeded sample listings display **"Demo tour: sample panoramas, not photos of this PG"**.
+
 ## 📁 Project Structure
 
 | File | Purpose |

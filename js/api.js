@@ -487,8 +487,13 @@ const RentDirectAPI = {
       }
     }
 
+    const cleanTour = window.RentDirect360?.sanitizeTour360
+      ? window.RentDirect360.sanitizeTour360(propertyData.tour360)
+      : null;
+
     const newProperty = {
       ...propertyData,
+      ...(cleanTour ? { tour360: cleanTour } : {}),
       id: 'rd-' + Date.now(),
       rating: 5.0,
       reviewsCount: 1,

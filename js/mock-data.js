@@ -50,7 +50,13 @@ const MOCK_PROPERTIES = [
       "verified": true
     },
     "description": "Owner ID & Property Verified. Located opposite KCC ITM Gate 2 (4 min walk). Base rent ₹8,500/mo (Confirmed) includes Food/Mess (4 meals/day). Electricity ₹10/unit (~₹1,200/mo est.), Security Deposit ₹8,500 (Refundable), One-time Maintenance ₹1,000.",
-    "rules": "10:30 PM gate curfew, 3-month minimum lock-in, no brokerage."
+    "rules": "10:30 PM gate curfew, 3-month minimum lock-in, no brokerage.",
+    "isDemoTour": true,
+    "tour360": {
+      "bedroom": "https://pannellum.org/images/alma.jpg",
+      "washroom": "https://pannellum.org/images/bma-0.jpg",
+      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+    }
   },
   {
     "id": "rd-kcc-02",
@@ -100,7 +106,13 @@ const MOCK_PROPERTIES = [
       "verified": true
     },
     "description": "Owner ID & Property Verified. Safe girls residency near Sharda / KCC Road (8 min walk to KCC ITM). Double sharing AC room with attached washroom. Food/Mess, Biometric & Wi-Fi included. Electricity ₹11/unit (~₹1,400/mo est.), Security Deposit ₹9,500 (Refundable).",
-    "rules": "9:30 PM gate curfew, female warden on-site, parents allowed in visitor lounge."
+    "rules": "9:30 PM gate curfew, female warden on-site, parents allowed in visitor lounge.",
+    "isDemoTour": true,
+    "tour360": {
+      "bedroom": "https://pannellum.org/images/alma.jpg",
+      "washroom": "https://pannellum.org/images/bma-0.jpg",
+      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+    }
   },
   {
     "id": "rd-kcc-03",
@@ -149,7 +161,13 @@ const MOCK_PROPERTIES = [
       "verified": true
     },
     "description": "Verified + Zero Brokerage. Modern single private AC rooms near Knowledge Park II Metro Station (6 min e-rickshaw to KCC ITM). Electricity ₹12/unit (~₹1,800/mo est.), Food/Mess Optional (+₹2,500/mo), Security Deposit ₹12,500, Setup/Documentation ₹1,500.",
-    "rules": "24/7 biometric access (no curfew), 6-month lock-in, 1-month notice period."
+    "rules": "24/7 biometric access (no curfew), 6-month lock-in, 1-month notice period.",
+    "isDemoTour": true,
+    "tour360": {
+      "bedroom": "https://pannellum.org/images/alma.jpg",
+      "washroom": "https://pannellum.org/images/bma-0.jpg",
+      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+    }
   },
   {
     "id": "rd-kcc-04",
@@ -338,7 +356,13 @@ const MOCK_PROPERTIES = [
       "verified": true
     },
     "description": "Verified + Move-In Checklist Ready. Co-Ed PG with separate wings on Pari Chowk / NRI City Road. Double sharing AC + Balcony, Food/Mess, Gym & Housekeeping included. Electricity ₹11/unit (~₹1,500/mo est.), Security Deposit ₹10,200.",
-    "rules": "11:00 PM curfew, 2-month lock-in, digital rent receipt."
+    "rules": "11:00 PM curfew, 2-month lock-in, digital rent receipt.",
+    "isDemoTour": true,
+    "tour360": {
+      "bedroom": "https://pannellum.org/images/alma.jpg",
+      "washroom": "https://pannellum.org/images/bma-0.jpg",
+      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+    }
   },
   {
     "id": "rd-kcc-08",
@@ -432,7 +456,13 @@ const MOCK_PROPERTIES = [
       "verified": true
     },
     "description": "Owner ID & Property Verified. Double sharing AC room in Sector 7D near Escorts Mujesar Metro (10 min walk to YMCA). Base rent ₹8,000/mo (Confirmed) includes Food/Mess (3 meals). Maintenance ₹500/mo confirmed, Electricity ₹10/unit (~₹1,100/mo est.), Security Deposit ₹8,000 (Refundable).",
-    "rules": "10:30 PM gate curfew, 3-month lock-in, zero brokerage."
+    "rules": "10:30 PM gate curfew, 3-month lock-in, zero brokerage.",
+    "isDemoTour": true,
+    "tour360": {
+      "bedroom": "https://pannellum.org/images/alma.jpg",
+      "washroom": "https://pannellum.org/images/bma-0.jpg",
+      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+    }
   },
   {
     "id": "rd-fbd-02",
@@ -481,7 +511,13 @@ const MOCK_PROPERTIES = [
       "verified": true
     },
     "description": "Owner ID & Property Verified. Double sharing AC + Attached Balcony in Greenfields Colony, Block B (5 min e-rickshaw to Manav Rachna). Food/Mess (4 meals), Wi-Fi & Housekeeping included. Electricity ₹11/unit (~₹1,400/mo est.), Security Deposit ₹9,800 (Refundable).",
-    "rules": "9:30 PM gate curfew, female warden on-site, biometric entry."
+    "rules": "9:30 PM gate curfew, female warden on-site, biometric entry.",
+    "isDemoTour": true,
+    "tour360": {
+      "bedroom": "https://pannellum.org/images/alma.jpg",
+      "washroom": "https://pannellum.org/images/bma-0.jpg",
+      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+    }
   },
   {
     "id": "rd-fbd-03",

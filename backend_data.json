@@ -74,8 +74,14 @@
         "email": "ramesh@rentdirect.com",
         "verified": true
       },
-      "description": "Owner ID & Property Verified. Located opposite KCC ITM Gate 2 (4 min walk). Base rent ₹8,500/mo (Confirmed) includes Food/Mess (4 meals/day). Electricity ₹10/unit (~₹1,200/mo est.), Security Deposit ₹8,500 (Refundable), One-time Maintenance ₹1,000.",
-      "rules": "10:30 PM gate curfew, 3-month minimum lock-in, no brokerage."
+      "description": "Owner ID & Property Verified. Located opposite KCC ITM Gate 2 (4 min walk). Base rent \u20b98,500/mo (Confirmed) includes Food/Mess (4 meals/day). Electricity \u20b910/unit (~\u20b91,200/mo est.), Security Deposit \u20b98,500 (Refundable), One-time Maintenance \u20b91,000.",
+      "rules": "10:30 PM gate curfew, 3-month minimum lock-in, no brokerage.",
+      "isDemoTour": true,
+      "tour360": {
+        "bedroom": "https://pannellum.org/images/alma.jpg",
+        "washroom": "https://pannellum.org/images/bma-0.jpg",
+        "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      }
     },
     {
       "id": "rd-kcc-02",
@@ -98,8 +104,16 @@
       "noticePeriod": "1 Month",
       "reviewStatus": "reviewed",
       "price_flag": false,
-      "duplicate_flag": false,
-      "duplicate_matches": [],
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-fbd-02",
+          "title": "Greenfields Scholars Girls Residency",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ],
       "address": "Knowledge Park III (Near Sharda / KCC Road), Greater Noida",
       "images": [
         "https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?auto=format&fit=crop&w=800&q=80",
@@ -125,8 +139,14 @@
         "email": "triveni.girls@rentdirect.com",
         "verified": true
       },
-      "description": "Owner ID & Property Verified. Safe girls residency near Sharda / KCC Road (8 min walk to KCC ITM). Double sharing AC room with attached washroom. Food/Mess, Biometric & Wi-Fi included. Electricity ₹11/unit (~₹1,400/mo est.), Security Deposit ₹9,500 (Refundable).",
-      "rules": "9:30 PM gate curfew, female warden on-site, parents allowed in visitor lounge."
+      "description": "Owner ID & Property Verified. Safe girls residency near Sharda / KCC Road (8 min walk to KCC ITM). Double sharing AC room with attached washroom. Food/Mess, Biometric & Wi-Fi included. Electricity \u20b911/unit (~\u20b91,400/mo est.), Security Deposit \u20b99,500 (Refundable).",
+      "rules": "9:30 PM gate curfew, female warden on-site, parents allowed in visitor lounge.",
+      "isDemoTour": true,
+      "tour360": {
+        "bedroom": "https://pannellum.org/images/alma.jpg",
+        "washroom": "https://pannellum.org/images/bma-0.jpg",
+        "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      }
     },
     {
       "id": "rd-kcc-03",
@@ -149,8 +169,16 @@
       "noticePeriod": "1 Month (6-month lock-in)",
       "reviewStatus": "reviewed",
       "price_flag": false,
-      "duplicate_flag": false,
-      "duplicate_matches": [],
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-fbd-03",
+          "title": "Surajkund Vista Co-Living",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ],
       "address": "Knowledge Park II (Near Metro Station), Greater Noida",
       "images": [
         "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
@@ -176,8 +204,14 @@
         "email": "aashiyana.coliving@rentdirect.com",
         "verified": true
       },
-      "description": "Verified + Zero Brokerage. Modern single private AC rooms near Knowledge Park II Metro Station (6 min e-rickshaw to KCC ITM). Electricity ₹12/unit (~₹1,800/mo est.), Food/Mess Optional (+₹2,500/mo), Security Deposit ₹12,500, Setup/Documentation ₹1,500.",
-      "rules": "24/7 biometric access (no curfew), 6-month lock-in, 1-month notice period."
+      "description": "Verified + Zero Brokerage. Modern single private AC rooms near Knowledge Park II Metro Station (6 min e-rickshaw to KCC ITM). Electricity \u20b912/unit (~\u20b91,800/mo est.), Food/Mess Optional (+\u20b92,500/mo), Security Deposit \u20b912,500, Setup/Documentation \u20b91,500.",
+      "rules": "24/7 biometric access (no curfew), 6-month lock-in, 1-month notice period.",
+      "isDemoTour": true,
+      "tour360": {
+        "bedroom": "https://pannellum.org/images/alma.jpg",
+        "washroom": "https://pannellum.org/images/bma-0.jpg",
+        "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      }
     },
     {
       "id": "rd-kcc-04",
@@ -200,8 +234,16 @@
       "noticePeriod": "1 Month",
       "reviewStatus": "unverified",
       "price_flag": false,
-      "duplicate_flag": false,
-      "duplicate_matches": [],
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-fbd-04",
+          "title": "Sector 10 Student House",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ],
       "address": "Jagat Farm, Gamma 1, Greater Noida",
       "images": [
         "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80"
@@ -222,7 +264,7 @@
         "email": "ganga.kutir@example.com",
         "verified": false
       },
-      "description": "Flagged: Unverified Electricity Sub-Meter. Triple sharing Non-AC / Cooler room in Jagat Farm, Gamma 1. Base rent ₹6,000/mo (Confirmed) includes Food/Mess (3 meals). Electricity ₹9/unit (~₹600/mo est.), Laundry ₹400/mo optional, Security Deposit ₹6,000.",
+      "description": "Flagged: Unverified Electricity Sub-Meter. Triple sharing Non-AC / Cooler room in Jagat Farm, Gamma 1. Base rent \u20b96,000/mo (Confirmed) includes Food/Mess (3 meals). Electricity \u20b99/unit (~\u20b9600/mo est.), Laundry \u20b9400/mo optional, Security Deposit \u20b96,000.",
       "rules": "11:00 PM curfew, 1-month notice period, direct owner listing."
     },
     {
@@ -246,8 +288,16 @@
       "noticePeriod": "1 Month (3-month lock-in)",
       "reviewStatus": "reviewed",
       "price_flag": false,
-      "duplicate_flag": false,
-      "duplicate_matches": [],
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-fbd-06",
+          "title": "NIT Elite Girls Hostel",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ],
       "address": "Alpha 1 Commercial Belt, Greater Noida",
       "images": [
         "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
@@ -272,7 +322,7 @@
         "email": "saraswati.niwas@rentdirect.com",
         "verified": true
       },
-      "description": "Owner ID & Property Verified. Double sharing AC room in Alpha 1 Commercial Belt (12 min auto to KCC ITM). Food/Mess included, Power Backup ₹300/mo confirmed, Electricity ₹10/unit (~₹1,100/mo est.), Security Deposit ₹8,800.",
+      "description": "Owner ID & Property Verified. Double sharing AC room in Alpha 1 Commercial Belt (12 min auto to KCC ITM). Food/Mess included, Power Backup \u20b9300/mo confirmed, Electricity \u20b910/unit (~\u20b91,100/mo est.), Security Deposit \u20b98,800.",
       "rules": "10:00 PM curfew, CCTV + guard, 3-month lock-in."
     },
     {
@@ -296,8 +346,16 @@
       "noticePeriod": "1 Month",
       "reviewStatus": "reviewed",
       "price_flag": false,
-      "duplicate_flag": false,
-      "duplicate_matches": [],
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-fbd-05",
+          "title": "Neharpar Comforts PG",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ],
       "address": "Knowledge Park III (Behind ITM Block), Greater Noida",
       "images": [
         "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
@@ -321,7 +379,7 @@
         "email": "greenview.pg@rentdirect.com",
         "verified": true
       },
-      "description": "Owner ID & Property Verified. Budget-friendly boys PG behind KCC ITM Block (6 min walk). Double sharing Non-AC with Food/Mess included, Zero Maintenance Fee, Electricity ₹10/unit (~₹750/mo est.), Security Deposit ₹5,000.",
+      "description": "Owner ID & Property Verified. Budget-friendly boys PG behind KCC ITM Block (6 min walk). Double sharing Non-AC with Food/Mess included, Zero Maintenance Fee, Electricity \u20b910/unit (~\u20b9750/mo est.), Security Deposit \u20b95,000.",
       "rules": "10:30 PM curfew, study table + high-speed Wi-Fi included."
     },
     {
@@ -372,8 +430,14 @@
         "email": "royal.comforts@rentdirect.com",
         "verified": true
       },
-      "description": "Verified + Move-In Checklist Ready. Co-Ed PG with separate wings on Pari Chowk / NRI City Road. Double sharing AC + Balcony, Food/Mess, Gym & Housekeeping included. Electricity ₹11/unit (~₹1,500/mo est.), Security Deposit ₹10,200.",
-      "rules": "11:00 PM curfew, 2-month lock-in, digital rent receipt."
+      "description": "Verified + Move-In Checklist Ready. Co-Ed PG with separate wings on Pari Chowk / NRI City Road. Double sharing AC + Balcony, Food/Mess, Gym & Housekeeping included. Electricity \u20b911/unit (~\u20b91,500/mo est.), Security Deposit \u20b910,200.",
+      "rules": "11:00 PM curfew, 2-month lock-in, digital rent receipt.",
+      "isDemoTour": true,
+      "tour360": {
+        "bedroom": "https://pannellum.org/images/alma.jpg",
+        "washroom": "https://pannellum.org/images/bma-0.jpg",
+        "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      }
     },
     {
       "id": "rd-kcc-08",
@@ -418,7 +482,7 @@
         "email": "omsai.pg@example.com",
         "verified": false
       },
-      "description": "Flagged: Mess Extra (Looks Cheap Upfront). Triple sharing AC in Alpha 2 Sector Market. Base rent ₹7,200/mo excludes Food/Mess (+₹2,200/mo extra) & Electricity ₹12/unit (~₹1,300/mo est.). Security Deposit ₹7,200, Brokerage ₹0.",
+      "description": "Flagged: Mess Extra (Looks Cheap Upfront). Triple sharing AC in Alpha 2 Sector Market. Base rent \u20b97,200/mo excludes Food/Mess (+\u20b92,200/mo extra) & Electricity \u20b912/unit (~\u20b91,300/mo est.). Security Deposit \u20b97,200, Brokerage \u20b90.",
       "rules": "10:30 PM curfew, 1-month notice period."
     },
     {
@@ -467,10 +531,16 @@
         "email": "aravalli.nest@rentdirect.com",
         "verified": true
       },
-      "description": "Owner ID & Property Verified. Double sharing AC room in Sector 7D near Escorts Mujesar Metro (10 min walk to YMCA). Base rent ₹8,000/mo (Confirmed) includes Food/Mess (3 meals). Maintenance ₹500/mo confirmed, Electricity ₹10/unit (~₹1,100/mo est.), Security Deposit ₹8,000 (Refundable).",
+      "description": "Owner ID & Property Verified. Double sharing AC room in Sector 7D near Escorts Mujesar Metro (10 min walk to YMCA). Base rent \u20b98,000/mo (Confirmed) includes Food/Mess (3 meals). Maintenance \u20b9500/mo confirmed, Electricity \u20b910/unit (~\u20b91,100/mo est.), Security Deposit \u20b98,000 (Refundable).",
       "rules": "10:30 PM gate curfew, 3-month lock-in, zero brokerage.",
       "duplicate_flag": false,
-      "duplicate_matches": []
+      "duplicate_matches": [],
+      "isDemoTour": true,
+      "tour360": {
+        "bedroom": "https://pannellum.org/images/alma.jpg",
+        "washroom": "https://pannellum.org/images/bma-0.jpg",
+        "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      }
     },
     {
       "id": "rd-fbd-02",
@@ -518,10 +588,24 @@
         "email": "greenfields.girls@rentdirect.com",
         "verified": true
       },
-      "description": "Owner ID & Property Verified. Double sharing AC + Attached Balcony in Greenfields Colony, Block B (5 min e-rickshaw to Manav Rachna). Food/Mess (4 meals), Wi-Fi & Housekeeping included. Electricity ₹11/unit (~₹1,400/mo est.), Security Deposit ₹9,800 (Refundable).",
+      "description": "Owner ID & Property Verified. Double sharing AC + Attached Balcony in Greenfields Colony, Block B (5 min e-rickshaw to Manav Rachna). Food/Mess (4 meals), Wi-Fi & Housekeeping included. Electricity \u20b911/unit (~\u20b91,400/mo est.), Security Deposit \u20b99,800 (Refundable).",
       "rules": "9:30 PM gate curfew, female warden on-site, biometric entry.",
-      "duplicate_flag": false,
-      "duplicate_matches": []
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-kcc-02",
+          "title": "Triveni Girls PG & Hostel",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ],
+      "isDemoTour": true,
+      "tour360": {
+        "bedroom": "https://pannellum.org/images/alma.jpg",
+        "washroom": "https://pannellum.org/images/bma-0.jpg",
+        "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      }
     },
     {
       "id": "rd-fbd-03",
@@ -569,10 +653,18 @@
         "email": "surajkund.vista@rentdirect.com",
         "verified": true
       },
-      "description": "Verified + Zero Brokerage. Single private AC room in Charmwood Village, Sector 39 (7 min auto to Manav Rachna). Electricity ₹12/unit (~₹1,700/mo est.), Food/Mess Optional (+₹2,500/mo), Security Deposit ₹13,000, Setup Fee ₹1,000.",
+      "description": "Verified + Zero Brokerage. Single private AC room in Charmwood Village, Sector 39 (7 min auto to Manav Rachna). Electricity \u20b912/unit (~\u20b91,700/mo est.), Food/Mess Optional (+\u20b92,500/mo), Security Deposit \u20b913,000, Setup Fee \u20b91,000.",
       "rules": "24/7 access (no curfew), 6-month lock-in, 1-month notice period.",
-      "duplicate_flag": false,
-      "duplicate_matches": []
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-kcc-03",
+          "title": "Aashiyana Student Co-Living",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ]
     },
     {
       "id": "rd-fbd-04",
@@ -617,10 +709,18 @@
         "email": "sector10.house@rentdirect.com",
         "verified": true
       },
-      "description": "Owner ID & Property Verified. Triple sharing Non-AC / Cooler room on Sector 10 Market Road (6 min auto to YMCA). Food/Mess included, Laundry ₹400/mo optional, Electricity ₹9/unit (~₹650/mo est.), Security Deposit ₹6,200.",
+      "description": "Owner ID & Property Verified. Triple sharing Non-AC / Cooler room on Sector 10 Market Road (6 min auto to YMCA). Food/Mess included, Laundry \u20b9400/mo optional, Electricity \u20b99/unit (~\u20b9650/mo est.), Security Deposit \u20b96,200.",
       "rules": "11:00 PM curfew, 1-month notice period, direct owner listing.",
-      "duplicate_flag": false,
-      "duplicate_matches": []
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-kcc-04",
+          "title": "Ganga Kutir Boys PG",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ]
     },
     {
       "id": "rd-fbd-05",
@@ -665,10 +765,18 @@
         "email": "neharpar.comforts@example.com",
         "verified": false
       },
-      "description": "Flagged: Mess Extra (Looks Cheap Upfront). Co-Ed PG with separate wings in Sector 81, Greater Faridabad (near Lingaya's / ACEM). Base rent ₹7,500/mo excludes Food/Mess (+₹2,000/mo extra), Power Backup ₹300/mo, Electricity ₹10/unit (~₹1,200/mo est.). Security Deposit ₹7,500.",
+      "description": "Flagged: Mess Extra (Looks Cheap Upfront). Co-Ed PG with separate wings in Sector 81, Greater Faridabad (near Lingaya's / ACEM). Base rent \u20b97,500/mo excludes Food/Mess (+\u20b92,000/mo extra), Power Backup \u20b9300/mo, Electricity \u20b910/unit (~\u20b91,200/mo est.). Security Deposit \u20b97,500.",
       "rules": "10:30 PM curfew, 2-month lock-in.",
-      "duplicate_flag": false,
-      "duplicate_matches": []
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-kcc-06",
+          "title": "GreenView Budget PG",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ]
     },
     {
       "id": "rd-fbd-06",
@@ -714,10 +822,18 @@
         "email": "nit.elite@rentdirect.com",
         "verified": true
       },
-      "description": "Verified + Move-In Checklist Ready. Double sharing AC room in NIT 5 near Rose Garden (5 min e-rickshaw to DAVIM / Pt. JLN Govt. College). Food/Mess included, Zero Brokerage, Electricity ₹10/unit (~₹1,000/mo est.), Security Deposit ₹7,800.",
+      "description": "Verified + Move-In Checklist Ready. Double sharing AC room in NIT 5 near Rose Garden (5 min e-rickshaw to DAVIM / Pt. JLN Govt. College). Food/Mess included, Zero Brokerage, Electricity \u20b910/unit (~\u20b91,000/mo est.), Security Deposit \u20b97,800.",
       "rules": "10:00 PM curfew, parents visitor pass supported.",
-      "duplicate_flag": false,
-      "duplicate_matches": []
+      "duplicate_flag": true,
+      "duplicate_matches": [
+        {
+          "id": "rd-kcc-05",
+          "title": "Saraswati Niwas Girls Residency",
+          "reasons": [
+            "owner phone"
+          ]
+        }
+      ]
     }
   ],
   "notifications": [],

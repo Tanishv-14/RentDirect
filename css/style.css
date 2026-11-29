@@ -3470,3 +3470,53 @@ button, input, select, textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.tour-error-state {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.5rem;
+  color: #f8fafc;
+  background: #0f172a;
+}
+
+.tour-error-state strong {
+  font-size: 0.95rem;
+  color: #fca5a5;
+  margin-bottom: 0.4rem;
+}
+
+.tour-error-state p {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  max-width: 340px;
+  line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+  .panorama-container {
+    height: 320px !important;
+  }
+  .tour-tip-banner {
+    font-size: 0.68rem;
+    padding: 0.3rem 0.65rem;
+    max-width: calc(100% - 1rem);
+  }
+  .tour-room-pills {
+    bottom: 0.65rem;
+    gap: 0.35rem;
+    max-width: calc(100% - 1rem);
+  }
+  .tour-room-pill {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .tour-value-banner {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.74rem;
+  }
+}

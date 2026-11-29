@@ -143,8 +143,7 @@ function createPropertyCardHTML(property, options = {}) {
 
   const comparedIds = getCompareIds();
   const isCompared = comparedIds.includes(String(property.id));
-  const tour360Ids = new Set(['rd-kcc-01', 'rd-kcc-02', 'rd-kcc-03', 'rd-kcc-07', 'rd-fbd-01', 'rd-fbd-02']);
-  const has360Tour = Boolean(property.has360Tour || tour360Ids.has(String(property.id)));
+  const has360Tour = Boolean(window.RentDirect360?.has360Tour?.(property));
   const revSummary = window.RentDirectReviews?.getReviewSummary
     ? window.RentDirectReviews.getReviewSummary(property)
     : { avgRating: property.rating || 4.6, reviewCount: property.reviewsCount || 3, photoCount: (property.images || []).length };
