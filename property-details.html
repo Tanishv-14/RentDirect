@@ -899,7 +899,9 @@
       function open360TourTab() {
         if (!hasTour) return;
         tab360?.classList.add('active');
+        tab360?.setAttribute('aria-selected', 'true');
         tabPhoto?.classList.remove('active');
+        tabPhoto?.setAttribute('aria-selected', 'false');
         if (photoPanel) photoPanel.style.display = 'none';
         if (tourPanel) tourPanel.style.display = 'block';
         if (!detailsTourHandle && window.RentDirect360) {
@@ -914,7 +916,9 @@
 
       tabPhoto?.addEventListener('click', () => {
         tabPhoto.classList.add('active');
+        tabPhoto.setAttribute('aria-selected', 'true');
         tab360?.classList.remove('active');
+        tab360?.setAttribute('aria-selected', 'false');
         if (photoPanel) photoPanel.style.display = 'grid';
         if (tourPanel) tourPanel.style.display = 'none';
       });
