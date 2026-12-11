@@ -1,9 +1,11 @@
 /**
  * RentDirect AI Engine (js/ai-engine.js)
  * Modular client-side intelligence powering:
- *  1. RentDirect AI Copilot (floating housing advisor + 4 quick prompt chips + optional Gemini API)
- *  2. AI Clause & Scam Analyzer (NLP transparency score, red-flag extraction, negotiation tips)
- *  3. AI Weighted Match Scoring (Budget, Distance, Safety/Verification weights for PG comparison)
+ *  1. AI WhatsApp & Rental Clause Red-Flag Scanner (Extracted True Cost, Hidden Traps, Safety Score, Smart Questions)
+ *  2. AI Conversational Copilot with Explainable Match % (optional Gemini API key + instant local engine)
+ *  3. AI Listing Anomaly & Price-Outlier Audit (neighborhood baseline comparison)
+ *  4. AI Roommate & Expense-Split Finder (habit matching + per-person split calculator)
+ *  5. AI Weighted Match Scoring (Comparison Drawer)
  */
 (() => {
   const GEMINI_KEY_STORAGE = 'rentdirect_gemini_api_key';
@@ -30,10 +32,6 @@
       return window.currentProperties;
     }
     return window.RENTDIRECT_MOCK?.properties || [];
-  }
-
-  function getColleges() {
-    return window.RENTDIRECT_CONFIG?.COLLEGES || [];
   }
 
   function getTrueCost(property) {
@@ -71,7 +69,65 @@
   }
 
   // =========================================================================
-  // 1. AI WEIGHTED MATCH SCORING (Comparison Drawer)
+  // 1. AI LISTING ANOMALY & PRICE-OUTLIER AUDIT
+  // =========================================================================
+  function getNeighborhoodZone(property) {
+    const addr = String(property?.address || '').toLowerCase();
+    if (addr.includes('knowledge park')) return 'Knowledge Park II/III';
+    if (addr.includes('alpha')) return 'Alpha 1/2';
+    if (addr.includes('gamma') || addr.includes('jagat farm') || addr.includes('pari chowk')) return 'Gamma 1 / Pari Chowk';
+    if (addr.includes('sector 7') || addr.includes('sector 10') || addr.includes('sector 39') || addr.includes('sector 43') || addr.includes('greenfields')) return 'Sector 7/10/43';
+    return 'NIT / Sector 81';
+  }
+
+  function auditListingPrice(property, allProperties) {
+    const list = Array.isArray(allProperties) && allProperties.length ? allProperties : getProperties();
+    const zone = getNeighborhoodZone(property);
+    const zonePeers = list.filter(p => getNeighborhoodZone(p) === zone);
+    const pool = zonePeers.length >= 2 ? zonePeers : list;
+
+    const avgTrueCost = pool.reduce((sum, p) => sum + getTrueCost(p).monthlyTotal, 0) / (pool.length || 1);
+    const cost = getTrueCost(property);
+    const amenitiesText = (property.amenities || []).join(' ').toLowerCase();
+    const descText = String(property.description || '').toLowerCase();
+    const hasMessExtra = Number(property.messCharge) > 0 || descText.includes('mess extra') || descText.includes('excludes food');
+    const lacksAc = !amenitiesText.includes('air conditioner') && (property.roomTypes || []).join(' ').toLowerCase().includes('non-ac');
+
+    if (property.reviewStatus === 'unverified' || hasMessExtra) {
+      const reason = hasMessExtra ? 'Mess Excluded' : (lacksAc ? 'AC Excluded' : 'Unverified Sub-Meter');
+      return {
+        status: 'anomaly',
+        label: `Price Anomaly: ${reason}`,
+        shortLabel: 'AI Audit: Price Anomaly',
+        zone,
+        zoneAvg: Math.round(avgTrueCost),
+        detail: `Base rent looks low upfront, but true monthly cost is ₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo (${zone} avg: ₹${Math.round(avgTrueCost).toLocaleString('en-IN')}).`
+      };
+    }
+
+    if (isVerified(property) && cost.monthlyTotal <= avgTrueCost * 1.02) {
+      return {
+        status: 'value',
+        label: 'Verified Value',
+        shortLabel: 'AI Audit: Verified Value',
+        zone,
+        zoneAvg: Math.round(avgTrueCost),
+        detail: `Verified listing at or below the ${zone} average (₹${Math.round(avgTrueCost).toLocaleString('en-IN')}/mo).`
+      };
+    }
+
+    return {
+      status: 'fair',
+      label: 'Fair Market Price',
+      shortLabel: 'AI Audit: Fair Market Price',
+      zone,
+      zoneAvg: Math.round(avgTrueCost),
+      detail: `Aligned with ${zone} market norms (avg ₹${Math.round(avgTrueCost).toLocaleString('en-IN')}/mo).`
+    };
+  }
+
+  // =========================================================================
+  // 2. AI WEIGHTED MATCH SCORING (Comparison Drawer)
   // =========================================================================
   function computeWeightedMatches(properties, weights = { budget: 40, distance: 30, safety: 30 }) {
     if (!Array.isArray(properties) || properties.length === 0) return [];
@@ -92,17 +148,9 @@
       const cost = totals[idx];
       const dist = dists[idx];
 
-      // Budget score: lower true monthly cost = higher score (55..100)
-      const budgetScore = maxCost === minCost
-        ? 92
-        : 100 - ((cost - minCost) / (maxCost - minCost)) * 45;
+      const budgetScore = maxCost === minCost ? 92 : 100 - ((cost - minCost) / (maxCost - minCost)) * 45;
+      const distScore = maxDist === minDist ? 92 : 100 - ((dist - minDist) / (maxDist - minDist)) * 45;
 
-      // Distance score: closer to campus = higher score (55..100)
-      const distScore = maxDist === minDist
-        ? 92
-        : 100 - ((dist - minDist) / (maxDist - minDist)) * 45;
-
-      // Safety & verification score
       const verified = isVerified(p);
       const amenitiesText = (p.amenities || []).join(' ').toLowerCase();
       const rulesText = String(p.rules || '').toLowerCase();
@@ -134,15 +182,30 @@
   }
 
   // =========================================================================
-  // 2. AI RENTAL RULE & HIDDEN-COST RED-FLAG SCANNER
+  // 3. AI WHATSAPP & RENTAL CLAUSE RED-FLAG SCANNER
   // =========================================================================
+  function parseNumeric(regex, text) {
+    const m = text.match(regex);
+    if (!m) return null;
+    const num = Number(String(m[1]).replace(/,/g, ''));
+    return Number.isFinite(num) ? num : null;
+  }
+
   function analyzeClauses(rawText) {
     const text = String(rawText || '').trim();
     if (!text) {
       return {
         score: 0,
         grade: 'Empty',
-        flags: [{ severity: 'high', title: 'No text provided', detail: 'Paste a PG rule list, WhatsApp quote, or click a sample offer to scan.' }],
+        extractedCosts: {
+          baseRent: null,
+          messExtra: 0,
+          electricityRate: null,
+          estimatedMonthlyTotal: null,
+          deposit: null,
+          brokerageNote: 'Not specified'
+        },
+        flags: [{ severity: 'high', title: 'No text provided', detail: 'Paste a PG WhatsApp message, rule list, or click a sample quote to scan.' }],
         tips: ['Ask the owner for a written rent & utility breakdown before paying any token amount.']
       };
     }
@@ -152,64 +215,71 @@
     const flags = [];
     const tips = [];
 
-    // 1. Electricity rate check (> ₹10/unit)
+    // Extract structured costs
+    const baseRent = parseNumeric(/(?:base\s*rent|monthly\s*rent|rent)\s*₹?\s*([\d,]{3,6})/i, text) ||
+                     parseNumeric(/₹\s*([\d,]{3,6})\s*\/?\s*mo/i, text);
+    const messExtra = parseNumeric(/(?:mess|food)[^.\n₹]{0,30}(?:extra|compulsory|\+)[^.\n₹]{0,15}₹?\s*([\d,]{3,5})/i, text) || 0;
+    const acFixed = parseNumeric(/ac\s*(?:fixed|extra)[^.\n₹]{0,15}₹?\s*([\d,]{3,5})/i, text) || 0;
+    const deposit = parseNumeric(/deposit\s*₹?\s*([\d,]{3,6})/i, text);
+
     const elecMatches = [...text.matchAll(/(?:₹|rs\.?|inr)?\s*(\d{1,2}(?:\.\d+)?)\s*\/\s*unit/gi)];
-    const highElec = elecMatches.find(m => Number(m[1]) > 10);
-    if (highElec) {
-      const rate = Number(highElec[1]);
-      score -= rate >= 12 ? 22 : 14;
+    const elecRate = elecMatches.length ? Number(elecMatches[0][1]) : null;
+    const estimatedElec = elecRate ? Math.round(elecRate * 110) : 1100;
+    const estimatedMonthlyTotal = baseRent ? baseRent + messExtra + acFixed + estimatedElec : null;
+
+    const hasBrokerage = /(?:1-?month\s*)?brokerage\s*(?:applies|fee|charge)|commission\s*applies/i.test(text) && !/zero\s*brokerage|brokerage\s*₹?0|no\s*brokerage/i.test(lower);
+
+    // Red-flag rules
+    if (elecRate && elecRate > 10) {
+      score -= elecRate >= 12 ? 22 : 14;
       flags.push({
         severity: 'high',
-        title: `Inflated Electricity Rate (₹${rate}/unit)`,
-        detail: `Standard domestic/sub-meter rate is ₹8–₹10/unit. At ₹${rate}/unit, AC bills can spike by ₹400–₹900/mo extra.`
+        title: `Inflated Electricity Rate (₹${elecRate}/unit)`,
+        detail: `Standard rate is ₹8–₹10/unit. At ₹${elecRate}/unit, AC bills can add ₹400–₹900/mo extra.`
       });
-      tips.push(`"Can you cap electricity at ₹9–₹10/unit or show the main DISCOM meter bill each month?"`);
-    } else if (/unverified.*sub-?meter|sub-?meter/i.test(text) && !/actual meter/i.test(text)) {
-      score -= 18;
+      tips.push(`"Can you cap electricity at ₹9–₹10/unit or share the official DISCOM meter bill monthly?"`);
+    } else if (/sub-?meter/i.test(text) && !/actual meter/i.test(text)) {
+      score -= 16;
       flags.push({
         severity: 'high',
         title: 'Unverified Electricity Sub-Meter',
-        detail: 'Sub-meter readings without transparent unit rate disclosure can lead to surprise monthly utility bills.'
+        detail: 'Sub-meter readings without transparent unit rate disclosure often cause surprise monthly bills.'
       });
       tips.push(`"Will you provide a photo of the sub-meter reading at move-in and monthly billing?"`);
     }
 
-    // 2. Hidden / Extra Mess Charges
-    if (/mess\s*(?:extra|excluded|compulsory\s*extra|optional\s*\+)|excludes\s*food\/mess/i.test(text) || /\+\s*₹?\s*\d[\d,]*\s*\/?\s*mo.*mess/i.test(lower)) {
+    if (messExtra > 0 || /mess\s*(?:extra|excluded|compulsory\s*extra)|excludes\s*food\/mess/i.test(text)) {
       score -= 18;
       flags.push({
         severity: 'medium',
-        title: 'Mess / Food Excluded from Advertised Rent',
-        detail: 'Base rent looks artificially cheap upfront; mandatory or external mess adds ₹2,000–₹3,500/mo to real expenses.'
+        title: `Hidden / Excluded Mess Charge${messExtra ? ` (+₹${messExtra.toLocaleString('en-IN')}/mo)` : ''}`,
+        detail: 'Base rent looks artificially cheap upfront; mandatory or external mess raises real monthly expenses.'
       });
       tips.push(`"Is food/mess optional if I eat outside, and what is the all-inclusive monthly total?"`);
     }
 
-    // 3. Non-refundable deposit or token
     if (/non-?refundable|forfeit(?:ed)?|no\s*refund/i.test(text)) {
       score -= 25;
       flags.push({
         severity: 'high',
         title: 'Non-Refundable Deposit / Token Trap',
-        detail: 'Clauses that make token money or security deposits non-refundable carry high financial risk for students.'
+        detail: 'Clauses that make token money or security deposits non-refundable carry high financial risk.'
       });
       tips.push(`"Please confirm in writing on WhatsApp that the security deposit is 100% refundable upon 30-day notice."`);
     }
 
-    // 4. Strict lock-in penalty
     const lockMatch = text.match(/(\d+)\s*-?\s*month(?:s)?\s*(?:strict\s*)?lock-?in/i);
     if (lockMatch && Number(lockMatch[1]) >= 6) {
       score -= 16;
       flags.push({
         severity: 'medium',
-        title: `Long Lock-In Period (${lockMatch[1]} Months)`,
-        detail: 'A 6+ month lock-in restricts you from moving if Wi-Fi, food quality, or commute turns out poorly.'
+        title: `Strict Lock-In Penalty (${lockMatch[1]} Months)`,
+        detail: 'A 6+ month lock-in traps you if Wi-Fi, food quality, or commute turns out poorly.'
       });
-      tips.push(`"Can we reduce the lock-in period to 3 months or allow a replacement student if I need to shift?"`);
+      tips.push(`"Can we reduce the lock-in period to 3 months or allow a replacement student if I shift?"`);
     }
 
-    // 5. Brokerage / hidden setup fees
-    if (/(?:1-?month\s*)?brokerage\s*(?:applies|fee|charge)|commission\s*applies/i.test(text) && !/zero\s*brokerage|brokerage\s*₹?0|no\s*brokerage/i.test(lower)) {
+    if (hasBrokerage) {
       score -= 20;
       flags.push({
         severity: 'high',
@@ -219,42 +289,44 @@
       tips.push(`"Is this a direct owner deal with ₹0 brokerage, or is an agent commission involved?"`);
     }
 
-    if (/setup\/?documentation|setup\s*fee|maintenance\s*₹?\d{4}/i.test(text) && !/zero\s*maintenance/i.test(lower)) {
-      score -= 8;
-      flags.push({
-        severity: 'low',
-        title: 'One-Time Setup / Maintenance Charge',
-        detail: 'Verify whether one-time setup/documentation fees are genuinely one-time and receipted.'
-      });
-      tips.push(`"Will you issue a digital receipt for the one-time setup/maintenance fee?"`);
-    }
-
     if (flags.length === 0) {
       flags.push({
         severity: 'safe',
         title: 'No Major Hidden-Cost Red Flags Detected',
-        detail: 'Terms appear transparent with reasonable utilities, clear notice period, and no obvious forfeiture traps.'
+        detail: 'Terms appear transparent with fair electricity, refundable deposit, and zero brokerage.'
       });
-      tips.push(`"Always request a signed digital rent receipt and take timestamped room photos on move-in day."`);
+      tips.push(`"Request a signed digital rent receipt and take timestamped room photos on move-in day."`);
     } else {
-      tips.push(`"Do not pay token money before inspecting the room, Wi-Fi speed, and sample meal in person."`);
+      tips.push(`"Do not transfer token money before inspecting the room, Wi-Fi speed, and sample meal in person."`);
     }
 
     score = Math.max(12, Math.min(98, score));
     const grade = score >= 80 ? 'Transparent' : score >= 55 ? 'Caution Advised' : 'High Risk';
 
-    return { score, grade, flags, tips };
+    return {
+      score,
+      grade,
+      extractedCosts: {
+        baseRent,
+        messExtra: messExtra + acFixed,
+        electricityRate: elecRate,
+        estimatedMonthlyTotal,
+        deposit,
+        brokerageNote: hasBrokerage ? '1-Month Brokerage Flagged' : '₹0 / Direct Owner'
+      },
+      flags,
+      tips
+    };
   }
 
   // =========================================================================
-  // 3. LOCAL AI COPILOT QUERY ENGINE + OPTIONAL GEMINI API SUPPORT
+  // 4. AI CONVERSATIONAL COPILOT WITH EXPLAINABLE MATCH %
   // =========================================================================
   function runLocalCopilot(query) {
     const q = String(query || '').trim();
     const lower = q.toLowerCase();
     const props = getProperties();
 
-    // Special intent: asking why Om Sai PG (or Ganga Kutir / Neharpar) is flagged/risky
     if (/why.*(om\s*sai|ganga\s*kutir|neharpar|flagged|risky)/i.test(lower)) {
       const target = props.find(p =>
         (lower.includes('om sai') && p.title.toLowerCase().includes('om sai')) ||
@@ -264,18 +336,19 @@
 
       if (target) {
         const cost = getTrueCost(target);
+        const audit = auditListingPrice(target, props);
         return {
-          summary: `**${target.title}** is flagged because its advertised base rent (**₹${target.price.toLocaleString('en-IN')}/mo**) hides extra monthly costs or unverified metering. Its true monthly cost reaches **₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo**.`,
+          summary: `**${target.title}** is flagged (${audit.label}) because its advertised base rent (**₹${target.price.toLocaleString('en-IN')}/mo**) excludes extra monthly costs or lacks meter verification. Real monthly cost is **₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo**.`,
           recommendations: [{
             property: target,
             cost,
-            reason: target.description.split('.')[0] + ` — True Cost: ₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo`
+            matchPercent: 48,
+            reason: `${audit.label} • True Cost ₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo vs Base ₹${target.price.toLocaleString('en-IN')}`
           }]
         };
       }
     }
 
-    // Parse preferences from natural language
     const wantsGirls = /\bgirl|female|women|ladki/i.test(lower);
     const wantsBoys = /\bboy|male|men|ladka/i.test(lower);
     const wantsAC = /\bac\b|air\s*condition/i.test(lower);
@@ -286,7 +359,6 @@
     const budgetMatch = lower.match(/(?:under|below|less\s*than|max|within|<=)\s*₹?\s*(\d{4,5})/);
     const maxBudget = budgetMatch ? Number(budgetMatch[1]) : null;
 
-    // Detect colleges mentioned
     const matchedCollegeIds = [];
     if (/kcc|knowledge\s*park/i.test(lower)) matchedCollegeIds.push('kcc');
     if (/sharda/i.test(lower)) matchedCollegeIds.push('sharda', 'kcc');
@@ -299,24 +371,23 @@
     if (/lingaya/i.test(lower)) matchedCollegeIds.push('lingayas');
     if (/davim|jln|nit/i.test(lower)) matchedCollegeIds.push('davim');
 
-    // Score every property against query
     const ranked = props.map(p => {
       const cost = getTrueCost(p);
       const amenities = (p.amenities || []).join(' ').toLowerCase();
       const rules = String(p.rules || '').toLowerCase();
       const rooms = (p.roomTypes || []).join(' ').toLowerCase();
-      let score = 0;
+      let score = 45;
       const reasons = [];
 
       if (wantsGirls) {
-        if (p.gender === 'girls') { score += 35; reasons.push('Dedicated Girls PG'); }
-        else if (p.gender === 'unisex') { score += 10; }
-        else { score -= 60; }
+        if (p.gender === 'girls') { score += 22; reasons.push('Girls-only PG'); }
+        else if (p.gender === 'unisex') { score += 6; }
+        else { score -= 50; }
       }
       if (wantsBoys) {
-        if (p.gender === 'boys') { score += 35; reasons.push('Boys PG'); }
-        else if (p.gender === 'unisex') { score += 10; }
-        else { score -= 60; }
+        if (p.gender === 'boys') { score += 22; reasons.push('Boys PG'); }
+        else if (p.gender === 'unisex') { score += 6; }
+        else { score -= 50; }
       }
 
       if (matchedCollegeIds.length > 0) {
@@ -329,63 +400,56 @@
           });
         }
         if (directMatch || proximityMatch) {
-          score += 35;
+          score += 20;
           reasons.push(p.distanceToCollege || 'Near selected campus');
         } else {
-          score -= 25;
+          score -= 22;
         }
       }
 
       if (maxBudget !== null) {
         if (p.price <= maxBudget) {
-          score += 25;
-          reasons.push(`Base rent ₹${p.price.toLocaleString('en-IN')} fits under ₹${maxBudget.toLocaleString('en-IN')}`);
+          score += 14;
+          reasons.push(`Base ₹${p.price.toLocaleString('en-IN')} under ₹${maxBudget.toLocaleString('en-IN')}`);
         } else {
-          score -= 30;
+          score -= 25;
         }
       }
 
       if (wantsAC) {
         if (amenities.includes('air conditioner') || rooms.includes('(ac')) {
-          score += 18;
+          score += 10;
           reasons.push('AC Room');
         } else {
-          score -= 20;
+          score -= 18;
         }
       }
 
-      if (wantsFood) {
-        if (amenities.includes('meals') || Number(p.messCharge) === 0) {
-          score += 18;
-          reasons.push('Food/Mess Included');
-        }
+      if (wantsFood && (amenities.includes('meals') || Number(p.messCharge) === 0)) {
+        score += 10;
+        reasons.push('Food/Mess Included');
       }
 
       if (wantsNoCurfew) {
         if (rules.includes('no curfew') || rules.includes('24/7')) {
-          score += 50;
-          reasons.push('24/7 Access (No Curfew)');
-        } else {
-          score -= 35;
-        }
-      }
-
-      if (wantsSafe) {
-        if (isVerified(p)) {
-          score += 20;
-          if (amenities.includes('biometric') || rules.includes('warden')) {
-            score += 12;
-            reasons.push('Verified + Biometric/Warden');
-          } else {
-            reasons.push('ID & Property Verified');
-          }
+          score += 38;
+          reasons.push('24/7 Biometric Access (No Curfew)');
         } else {
           score -= 30;
         }
       }
 
-      if (isVerified(p)) score += 8;
-      score += (p.rating || 4.0);
+      if (wantsSafe) {
+        if (isVerified(p)) {
+          score += 14;
+          reasons.push(amenities.includes('biometric') ? 'Verified + Biometric/Warden' : 'ID & Property Verified');
+        } else {
+          score -= 25;
+        }
+      }
+
+      if (isVerified(p)) score += 6;
+      const matchPercent = Math.max(42, Math.min(99, Math.round(score + (p.rating || 4.0))));
 
       if (reasons.length === 0) {
         reasons.push(`True cost ₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo • ${p.distanceToCollege}`);
@@ -394,20 +458,21 @@
       return {
         property: p,
         cost,
-        score,
+        matchPercent,
+        score: matchPercent,
         reason: reasons.slice(0, 2).join(' • ')
       };
     })
       .sort((a, b) => b.score - a.score)
       .slice(0, 3);
 
-    let summary = `Here are the top ${ranked.length} AI-matched accommodations based on true monthly cost and campus proximity:`;
+    let summary = `Top ${ranked.length} AI-matched PGs ranked by explainable match score and true monthly cost:`;
     if (wantsNoCurfew) {
       summary = 'These accommodations offer **24/7 biometric access with no gate curfew**:';
     } else if (wantsGirls && wantsSafe) {
-      summary = 'Top **verified & safest Girls PGs** across Manav Rachna (Faridabad) and Sharda / KCC Road (Greater Noida):';
+      summary = 'Top **verified & safest Girls PGs** near Manav Rachna & Sharda / KCC Road:';
     } else if (maxBudget) {
-      summary = `Best matches **under ₹${maxBudget.toLocaleString('en-IN')}/mo** base rent (ranked by true monthly cost & verification):`;
+      summary = `Best verified matches **under ₹${maxBudget.toLocaleString('en-IN')}/mo** base rent:`;
     }
 
     return { summary, recommendations: ranked };
@@ -457,7 +522,161 @@
   }
 
   // =========================================================================
-  // 4. FLOATING AI COPILOT UI + CLAUSE ANALYZER MODAL INJECTION
+  // 5. AI ROOMMATE & EXPENSE-SPLIT FINDER (property-details.html)
+  // =========================================================================
+  function renderRoommateFinder(containerEl, property) {
+    if (!containerEl || !property) return;
+
+    const isGreaterNoida = String(property.id || '').startsWith('rd-kcc-') || String(property.address || '').toLowerCase().includes('greater noida');
+    const campusLabel = isGreaterNoida ? 'KCC ITM / Sharda' : 'YMCA / Manav Rachna';
+
+    const candidates = [
+      {
+        name: property.gender === 'girls' ? 'Sneha Nair' : 'Aryan Deshmukh',
+        course: `${campusLabel} • B.Tech CSE 2nd Yr`,
+        habits: { schedule: 'night', vibe: 'quiet', diet: 'veg', clean: 'neat' },
+        bio: 'Prefers quiet coding/study hours after 10 PM, keeps desk organized.'
+      },
+      {
+        name: property.gender === 'girls' ? 'Priya Kulkarni' : 'Devansh Tiwari',
+        course: `${campusLabel} • B.Tech ECE 1st Yr`,
+        habits: { schedule: 'early', vibe: 'quiet', diet: 'flexible', clean: 'neat' },
+        bio: 'Morning gym & classes routine, respects shared washroom & AC schedules.'
+      },
+      {
+        name: property.gender === 'girls' ? 'Ritika Joshi' : 'Harshvardhan Rao',
+        course: `${campusLabel} • BBA 2nd Yr`,
+        habits: { schedule: 'night', vibe: 'social', diet: 'flexible', clean: 'relaxed' },
+        bio: 'Friendly, splits weekend snacks & groceries, flexible with guests in lounge.'
+      }
+    ];
+
+    const state = {
+      schedule: 'night',
+      vibe: 'quiet',
+      diet: 'veg',
+      clean: 'neat',
+      splitCount: (property.roomTypes || []).join(' ').toLowerCase().includes('triple') ? 3 : 2
+    };
+
+    const cost = getTrueCost(property);
+
+    function draw() {
+      const perPersonMonthly = Math.round(cost.monthlyTotal / state.splitCount);
+      const perPersonDeposit = Math.round(cost.deposit / state.splitCount);
+
+      const matched = candidates.map(c => {
+        let pts = 0;
+        if (c.habits.schedule === state.schedule) pts += 30;
+        if (c.habits.vibe === state.vibe) pts += 30;
+        if (c.habits.diet === state.diet) pts += 20;
+        if (c.habits.clean === state.clean) pts += 20;
+        return { ...c, compat: Math.max(58, Math.min(98, pts + 12)) };
+      }).sort((a, b) => b.compat - a.compat);
+
+      const pillBtn = (group, val, label) => `
+        <button type="button" class="rm-habit-btn ${state[group] === val ? 'active' : ''}" data-rm-group="${group}" data-rm-val="${val}">
+          ${label}
+        </button>
+      `;
+
+      containerEl.innerHTML = `
+        <section class="details-card roommate-ai-card" id="ai-roommate-finder" aria-labelledby="rm-finder-title">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+            <div>
+              <h3 id="rm-finder-title" style="margin:0; font-size:1.2rem; font-weight:800; color:var(--brand-neutral);">
+                🤝 Find Compatible Roommate &amp; Expense Split
+              </h3>
+              <p style="margin:0.2rem 0 0; font-size:0.82rem; color:var(--text-secondary);">
+                Toggle your study/sleep habits to match with students interested in ${escapeHtml(property.title)}.
+              </p>
+            </div>
+            <div class="rm-split-toggle">
+              <button type="button" class="rm-habit-btn ${state.splitCount === 2 ? 'active' : ''}" data-rm-split="2">2-Sharing Split</button>
+              <button type="button" class="rm-habit-btn ${state.splitCount === 3 ? 'active' : ''}" data-rm-split="3">3-Sharing Split</button>
+            </div>
+          </div>
+
+          <div class="rm-habits-grid">
+            <div>
+              <span class="rm-habit-label">Sleep / Study Schedule</span>
+              <div class="rm-habit-pills">
+                ${pillBtn('schedule', 'night', '🌙 Night Owl')}
+                ${pillBtn('schedule', 'early', '☀️ Early Bird')}
+              </div>
+            </div>
+            <div>
+              <span class="rm-habit-label">Room Vibe</span>
+              <div class="rm-habit-pills">
+                ${pillBtn('vibe', 'quiet', '📚 Quiet Study')}
+                ${pillBtn('vibe', 'social', '💬 Social')}
+              </div>
+            </div>
+            <div>
+              <span class="rm-habit-label">Food Preference</span>
+              <div class="rm-habit-pills">
+                ${pillBtn('diet', 'veg', '🥗 Veg Only')}
+                ${pillBtn('diet', 'flexible', '🍽️ Flexible')}
+              </div>
+            </div>
+            <div>
+              <span class="rm-habit-label">Cleanliness</span>
+              <div class="rm-habit-pills">
+                ${pillBtn('clean', 'neat', '✨ Neat Freak')}
+                ${pillBtn('clean', 'relaxed', '🛋️ Relaxed')}
+              </div>
+            </div>
+          </div>
+
+          <div class="rm-split-summary">
+            <div>
+              <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--brand-secondary);">AI Per-Person Monthly Split (${state.splitCount} Roommates)</div>
+              <div style="font-size:1.35rem; font-weight:800; color:var(--brand-neutral);">
+                ₹${perPersonMonthly.toLocaleString('en-IN')} <span style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">/person/mo</span>
+              </div>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-secondary);">
+              Deposit Split: <strong>₹${perPersonDeposit.toLocaleString('en-IN')}</strong>/person • Full PG True Cost: ₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo
+            </div>
+          </div>
+
+          <div class="rm-matches-grid">
+            ${matched.map(m => `
+              <div class="rm-profile-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                  <div>
+                    <strong style="font-size:0.92rem; color:var(--brand-neutral);">${escapeHtml(m.name)}</strong>
+                    <div style="font-size:0.75rem; color:var(--text-secondary);">${escapeHtml(m.course)}</div>
+                  </div>
+                  <span class="ai-match-badge">${m.compat}% Match</span>
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-primary); margin:0.45rem 0 0;">${escapeHtml(m.bio)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+
+      containerEl.querySelectorAll('[data-rm-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state[btn.dataset.rmGroup] = btn.dataset.rmVal;
+          draw();
+        });
+      });
+
+      containerEl.querySelectorAll('[data-rm-split]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.splitCount = Number(btn.dataset.rmSplit) || 2;
+          draw();
+        });
+      });
+    }
+
+    draw();
+  }
+
+  // =========================================================================
+  // 6. FLOATING AI COPILOT UI + CLAUSE ANALYZER MODAL INJECTION
   // =========================================================================
   function injectCopilotUI() {
     if (document.getElementById('rd-ai-copilot-root')) return;
@@ -562,13 +781,13 @@
           <a href="property-details.html?id=${encodeURIComponent(p.id)}" class="rd-ai-rec-card">
             <div class="rd-ai-rec-top">
               <strong>${escapeHtml(p.title)}</strong>
-              <span class="rd-ai-rec-price">₹${rec.cost.monthlyTotal.toLocaleString('en-IN')}/mo true</span>
+              <span class="ai-match-badge" style="font-size:0.68rem;">${rec.matchPercent || 88}% Match</span>
             </div>
             <div class="rd-ai-rec-meta">
-              Base ₹${p.price.toLocaleString('en-IN')} • ${escapeHtml(p.distanceToCollege || p.address)}
+              True ₹${rec.cost.monthlyTotal.toLocaleString('en-IN')}/mo • Base ₹${p.price.toLocaleString('en-IN')} • ${escapeHtml(p.distanceToCollege || p.address)}
             </div>
             <div class="rd-ai-reason-badge ${flagged ? 'flagged' : ''}">
-              ${flagged ? '⚠️' : '✨'} AI Reasoning: ${escapeHtml(rec.reason)}
+              ${flagged ? '⚠️' : '✨'} ${escapeHtml(rec.reason)}
             </div>
           </a>
         `;
@@ -606,25 +825,25 @@
     modal.className = 'admin-modal-overlay';
     modal.setAttribute('aria-hidden', 'true');
     modal.innerHTML = `
-      <div class="admin-modal-card" style="max-width: 680px; width: 95%;" role="dialog" aria-modal="true" aria-labelledby="rd-clause-title">
+      <div class="admin-modal-card" style="max-width: 720px; width: 95%;" role="dialog" aria-modal="true" aria-labelledby="rd-clause-title">
         <div class="admin-modal-head">
           <div>
-            <h3 id="rd-clause-title" style="margin:0; font-size:1.15rem; font-weight:800;">🛡️ AI Clause &amp; Scam Analyzer</h3>
-            <p style="margin:0.2rem 0 0; font-size:0.82rem; color:var(--text-secondary);">Paste any PG WhatsApp quote, rule list, or broker offer to detect hidden fees &amp; traps.</p>
+            <h3 id="rd-clause-title" style="margin:0; font-size:1.15rem; font-weight:800;">🛡️ Scan Broker Message / Rules with AI</h3>
+            <p style="margin:0.2rem 0 0; font-size:0.82rem; color:var(--text-secondary);">Paste any PG WhatsApp quote or rule list to extract true cost, hidden traps &amp; smart negotiation questions.</p>
           </div>
           <button type="button" id="rd-clause-close" class="btn btn-ghost btn-sm" aria-label="Close analyzer">✕</button>
         </div>
 
         <div style="padding: 1.25rem;">
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
-            <button type="button" class="btn btn-outline btn-sm" id="rd-sample-suspicious">🚩 Sample: Suspicious Broker Offer</button>
-            <button type="button" class="btn btn-outline btn-sm" id="rd-sample-fair">✅ Sample: Fair Direct-Owner Terms</button>
+            <button type="button" class="btn btn-outline btn-sm" id="rd-sample-suspicious">🚩 Sample: Suspicious Broker Quote</button>
+            <button type="button" class="btn btn-outline btn-sm" id="rd-sample-fair">✅ Sample: Transparent Direct-Owner Terms</button>
           </div>
 
-          <textarea id="rd-clause-input" class="form-control" rows="4" placeholder="Paste PG rules, WhatsApp message, or broker quote here..."></textarea>
+          <textarea id="rd-clause-input" class="form-control" rows="4" placeholder="Paste raw PG WhatsApp message, rule list, or broker quote here..."></textarea>
 
           <div style="margin-top:0.75rem; display:flex; justify-content:flex-end;">
-            <button type="button" id="rd-clause-run" class="btn btn-primary">✨ Scan Clauses with AI</button>
+            <button type="button" id="rd-clause-run" class="btn btn-primary">✨ Analyze with AI</button>
           </div>
 
           <div id="rd-clause-output" style="margin-top:1.15rem;"></div>
@@ -642,20 +861,31 @@
       const res = analyzeClauses(text);
       const color = res.score >= 80 ? '#059669' : res.score >= 55 ? '#d97706' : '#dc2626';
       const bg = res.score >= 80 ? '#ecfdf5' : res.score >= 55 ? '#fffbeb' : '#fef2f2';
+      const ec = res.extractedCosts || {};
 
       output.innerHTML = `
-        <div style="background:${bg}; border:1px solid ${color}33; border-radius:12px; padding:1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
-          <div>
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:${color};">AI Transparency Score</div>
-            <div style="font-size:1.75rem; font-weight:800; color:${color};">${res.score} / 100 <span style="font-size:0.95rem; font-weight:700;">(${res.grade})</span></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.85rem; margin-bottom:1rem;">
+          <!-- Safety Score Card -->
+          <div style="background:${bg}; border:1px solid ${color}33; border-radius:12px; padding:0.95rem;">
+            <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:${color};">Safety Score</div>
+            <div style="font-size:1.7rem; font-weight:800; color:${color}; margin:0.15rem 0;">${res.score} / 100 <span style="font-size:0.9rem;">(${res.grade})</span></div>
+            <div style="background:#e2e8f0; height:8px; border-radius:999px; overflow:hidden;">
+              <div style="width:${res.score}%; height:100%; background:${color};"></div>
+            </div>
           </div>
-          <div style="flex:1; min-width:160px; max-width:260px; background:#e2e8f0; height:10px; border-radius:999px; overflow:hidden;">
-            <div style="width:${res.score}%; height:100%; background:${color}; transition:width 0.35s ease;"></div>
+
+          <!-- Extracted True Cost JSON Card -->
+          <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:12px; padding:0.95rem; font-size:0.8rem;">
+            <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--brand-primary); margin-bottom:0.35rem;">Extracted True Cost</div>
+            <div>Base Rent: <strong>${ec.baseRent ? `₹${ec.baseRent.toLocaleString('en-IN')}/mo` : 'Not stated'}</strong></div>
+            <div>Extra Mess/AC: <strong>₹${(ec.messExtra || 0).toLocaleString('en-IN')}/mo</strong> • Elec: <strong>${ec.electricityRate ? `₹${ec.electricityRate}/unit` : 'Unstated'}</strong></div>
+            <div>Est. Monthly Total: <strong style="color:${color};">${ec.estimatedMonthlyTotal ? `₹${ec.estimatedMonthlyTotal.toLocaleString('en-IN')}/mo` : 'N/A'}</strong></div>
+            <div>Brokerage: <strong>${escapeHtml(ec.brokerageNote)}</strong></div>
           </div>
         </div>
 
         <div style="margin-bottom:1rem;">
-          <h4 style="font-size:0.9rem; font-weight:800; margin-bottom:0.5rem; color:var(--brand-neutral);">Detected Red Flags &amp; Clauses</h4>
+          <h4 style="font-size:0.9rem; font-weight:800; margin-bottom:0.5rem; color:var(--brand-neutral);">Detected Hidden Traps</h4>
           <div style="display:grid; gap:0.5rem;">
             ${res.flags.map(f => `
               <div style="padding:0.65rem 0.85rem; border-radius:8px; border:1px solid var(--border-color); background:#fff;">
@@ -669,7 +899,7 @@
         </div>
 
         <div>
-          <h4 style="font-size:0.9rem; font-weight:800; margin-bottom:0.5rem; color:var(--brand-neutral);">💡 AI Negotiation Questions to Ask Before Paying</h4>
+          <h4 style="font-size:0.9rem; font-weight:800; margin-bottom:0.5rem; color:var(--brand-neutral);">💡 Smart Questions to Ask the Owner</h4>
           <ul style="display:grid; gap:0.4rem; padding-left:0;">
             ${res.tips.map(t => `
               <li style="font-size:0.82rem; color:var(--brand-neutral); background:#f8fafc; padding:0.55rem 0.75rem; border-radius:8px; border-left:3px solid var(--brand-primary);">
@@ -724,7 +954,9 @@
   window.RentDirectAI = {
     askCopilot,
     analyzeClauses,
+    auditListingPrice,
     computeWeightedMatches,
+    renderRoommateFinder,
     openClauseAnalyzer
   };
 })();

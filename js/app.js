@@ -147,6 +147,9 @@ function createPropertyCardHTML(property, options = {}) {
   const revSummary = window.RentDirectReviews?.getReviewSummary
     ? window.RentDirectReviews.getReviewSummary(property)
     : { avgRating: property.rating || 4.6, reviewCount: property.reviewsCount || 3, photoCount: (property.images || []).length };
+  const aiAudit = window.RentDirectAI?.auditListingPrice
+    ? window.RentDirectAI.auditListingPrice(property, window.currentProperties || window.RENTDIRECT_MOCK?.properties)
+    : null;
 
   return `
     <article class="property-card" data-id="${property.id}">
@@ -163,8 +166,11 @@ function createPropertyCardHTML(property, options = {}) {
       <div class="property-body">
         <div class="property-college-tag">${property.collegeName}</div>
         <h3 class="property-title">${property.title}</h3>
-        <div class="card-rating-sync-pill" aria-label="Student rating and media count">
-          ★ ${revSummary.avgRating.toFixed(1)} <span>(${revSummary.reviewCount} reviews • ${revSummary.photoCount} photos)</span>
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; margin-bottom:0.5rem;">
+          <div class="card-rating-sync-pill" style="margin-bottom:0;" aria-label="Student rating and media count">
+            ★ ${revSummary.avgRating.toFixed(1)} <span>(${revSummary.reviewCount} reviews • ${revSummary.photoCount} photos)</span>
+          </div>
+          ${aiAudit ? `<span class="ai-audit-pill ${aiAudit.status}" title="${aiAudit.detail}">🤖 ${aiAudit.label}</span>` : ''}
         </div>
         <p class="review-note">A review is a check, not a guarantee</p>
         <p class="property-address">

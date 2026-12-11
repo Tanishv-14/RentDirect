@@ -585,6 +585,10 @@
               <span class="active-badge-pill" data-property-review-badge style="background: ${reviewBadge.className === 'reviewed' ? '#d1fae5' : reviewBadge.className === 'unverified' ? '#fee2e2' : '#fef3c7'}; color: ${reviewBadge.className === 'reviewed' ? '#065f46' : reviewBadge.className === 'unverified' ? '#991b1b' : '#92400e'};">
                 ${reviewBadge.label}
               </span>
+              ${(() => {
+                const audit = window.RentDirectAI?.auditListingPrice?.(item);
+                return audit ? `<span class="ai-audit-pill ${audit.status}" title="${audit.detail}">🤖 AI Audit: ${audit.label}</span>` : '';
+              })()}
               <button type="button" class="compare-toggle-btn ${isCompared ? 'active' : ''}" data-compare-id="${item.id}" onclick="RentDirectUI.toggleCompare('${item.id}', event)" style="position: static; padding: 0.25rem 0.75rem;">
                 <span class="compare-icon">${isCompared ? '✓' : '+'}</span>
                 <span class="compare-label">${isCompared ? 'In Compare List' : 'Compare'}</span>
@@ -674,13 +678,16 @@
                 House & Campus Rules
               </h3>
               <button type="button" class="btn btn-outline btn-sm" id="scan-property-rules-btn">
-                🛡️ Scan Rules &amp; Hidden Costs with AI
+                🛡️ Scan Broker Message / Rules with AI
               </button>
             </div>
             <div style="background: var(--bg-surface-alt); padding: 1rem 1.25rem; border-radius: var(--radius-md); font-size: 0.9rem; color: var(--text-secondary);">
               ${item.rules || 'Gate closes at 10:00 PM. Visitors allowed in lounge only. No smoking or loud music.'}
             </div>
           </div>
+
+          <!-- AI Roommate & Expense-Split Finder -->
+          <div id="roommate-finder-mount"></div>
 
           <!-- Student Reviews & Real Room Media -->
           <div id="reviews-mount-point"></div>
@@ -879,6 +886,7 @@
         window.RentDirectAI?.openClauseAnalyzer(`${item.description || ''}\nRules: ${item.rules || ''}`.trim());
       });
 
+      window.RentDirectAI?.renderRoommateFinder?.(document.getElementById('roommate-finder-mount'), item);
       window.RentDirectReviews?.renderReviewsSection(document.getElementById('reviews-mount-point'), item);
 
       // 360° Virtual Room Tour Tab + Shared Pannellum Explorer
