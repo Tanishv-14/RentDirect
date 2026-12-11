@@ -53,9 +53,10 @@ const MOCK_PROPERTIES = [
     "rules": "10:30 PM gate curfew, 3-month minimum lock-in, no brokerage.",
     "isDemoTour": true,
     "tour360": {
-      "bedroom": "https://pannellum.org/images/alma.jpg",
-      "washroom": "https://pannellum.org/images/bma-0.jpg",
-      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      "bedroom": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg/3840px-Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg",
+      "washroom": "https://upload.wikimedia.org/wikipedia/commons/7/7c/SteamRoom_EquiRect_Left.jpg",
+      "dining": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Frary_Dining_Hall_360-degree_view.jpg/3840px-Frary_Dining_Hall_360-degree_view.jpg",
+      "common": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg/3840px-Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg"
     }
   },
   {
@@ -109,9 +110,10 @@ const MOCK_PROPERTIES = [
     "rules": "9:30 PM gate curfew, female warden on-site, parents allowed in visitor lounge.",
     "isDemoTour": true,
     "tour360": {
-      "bedroom": "https://pannellum.org/images/alma.jpg",
-      "washroom": "https://pannellum.org/images/bma-0.jpg",
-      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      "bedroom": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg/3840px-Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg",
+      "washroom": "https://upload.wikimedia.org/wikipedia/commons/7/7c/SteamRoom_EquiRect_Left.jpg",
+      "dining": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Frary_Dining_Hall_360-degree_view.jpg/3840px-Frary_Dining_Hall_360-degree_view.jpg",
+      "common": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg/3840px-Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg"
     }
   },
   {
@@ -164,9 +166,10 @@ const MOCK_PROPERTIES = [
     "rules": "24/7 biometric access (no curfew), 6-month lock-in, 1-month notice period.",
     "isDemoTour": true,
     "tour360": {
-      "bedroom": "https://pannellum.org/images/alma.jpg",
-      "washroom": "https://pannellum.org/images/bma-0.jpg",
-      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      "bedroom": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg/3840px-Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg",
+      "washroom": "https://upload.wikimedia.org/wikipedia/commons/7/7c/SteamRoom_EquiRect_Left.jpg",
+      "dining": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Frary_Dining_Hall_360-degree_view.jpg/3840px-Frary_Dining_Hall_360-degree_view.jpg",
+      "common": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg/3840px-Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg"
     }
   },
   {
@@ -359,9 +362,10 @@ const MOCK_PROPERTIES = [
     "rules": "11:00 PM curfew, 2-month lock-in, digital rent receipt.",
     "isDemoTour": true,
     "tour360": {
-      "bedroom": "https://pannellum.org/images/alma.jpg",
-      "washroom": "https://pannellum.org/images/bma-0.jpg",
-      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      "bedroom": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg/3840px-Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg",
+      "washroom": "https://upload.wikimedia.org/wikipedia/commons/7/7c/SteamRoom_EquiRect_Left.jpg",
+      "dining": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Frary_Dining_Hall_360-degree_view.jpg/3840px-Frary_Dining_Hall_360-degree_view.jpg",
+      "common": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg/3840px-Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg"
     }
   },
   {
@@ -459,9 +463,10 @@ const MOCK_PROPERTIES = [
     "rules": "10:30 PM gate curfew, 3-month lock-in, zero brokerage.",
     "isDemoTour": true,
     "tour360": {
-      "bedroom": "https://pannellum.org/images/alma.jpg",
-      "washroom": "https://pannellum.org/images/bma-0.jpg",
-      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      "bedroom": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg/3840px-Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg",
+      "washroom": "https://upload.wikimedia.org/wikipedia/commons/7/7c/SteamRoom_EquiRect_Left.jpg",
+      "dining": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Frary_Dining_Hall_360-degree_view.jpg/3840px-Frary_Dining_Hall_360-degree_view.jpg",
+      "common": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg/3840px-Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg"
     }
   },
   {
@@ -514,9 +519,10 @@ const MOCK_PROPERTIES = [
     "rules": "9:30 PM gate curfew, female warden on-site, biometric entry.",
     "isDemoTour": true,
     "tour360": {
-      "bedroom": "https://pannellum.org/images/alma.jpg",
-      "washroom": "https://pannellum.org/images/bma-0.jpg",
-      "dining": "https://pannellum.org/images/cerro-toco-0.jpg"
+      "bedroom": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg/3840px-Cerro_Pach%C3%B3n_Dormitory_Room_360_Panorama_%28Pano360_Room_Pachon_Hotel1-CC%29.jpg",
+      "washroom": "https://upload.wikimedia.org/wikipedia/commons/7/7c/SteamRoom_EquiRect_Left.jpg",
+      "dining": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Frary_Dining_Hall_360-degree_view.jpg/3840px-Frary_Dining_Hall_360-degree_view.jpg",
+      "common": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg/3840px-Biblioteca_P%C3%BAblica_de_%C3%89vora_-_Sala_Nova_%28360_panorama%29.jpg"
     }
   },
   {
