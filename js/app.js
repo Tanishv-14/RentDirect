@@ -2028,22 +2028,22 @@ function ensureShortlistDOM() {
     </button>
     <aside id="rd-shortlist-drawer" class="rd-shortlist-drawer" aria-hidden="true" aria-label="Saved PGs Shortlist">
       <div class="rd-shortlist-head">
-        <div>
-          <strong style="font-size:0.95rem; color:var(--brand-neutral);">♥ Saved Shortlist</strong>
-          <div style="font-size:0.74rem; color:var(--text-secondary);">Persisted in browser storage</div>
+        <div style="flex:1; min-width:0;">
+          <strong style="font-size:0.95rem; color:var(--brand-neutral); display:block; line-height:1.25;">♥ Saved Shortlist</strong>
+          <div style="font-size:0.74rem; color:var(--text-secondary); line-height:1.25; margin-top:2px;">Persisted in browser storage</div>
         </div>
-        <div style="display:flex; gap:0.35rem; align-items:center;">
-          <button type="button" id="rd-open-visits-from-shortlist" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.22rem 0.55rem;">📅 My Visits (<span data-visits-count>0</span>)</button>
-          <button type="button" id="rd-shortlist-close" class="btn btn-ghost btn-sm" aria-label="Close shortlist drawer">✕</button>
+        <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+          <button type="button" id="rd-open-visits-from-shortlist" class="btn btn-outline btn-sm" style="font-size:0.75rem; padding:0.25rem 0.6rem; white-space:nowrap;">📅 My Visits (<span data-visits-count>0</span>)</button>
+          <button type="button" id="rd-shortlist-close" class="btn btn-ghost btn-sm" aria-label="Close shortlist drawer" style="flex-shrink:0;">✕</button>
         </div>
       </div>
       <div id="rd-shortlist-items" class="rd-shortlist-items"></div>
-      <div class="rd-shortlist-foot" style="display:grid; gap:0.45rem;">
-        <div style="display:flex; gap:0.45rem;">
-          <a id="rd-shortlist-wa-btn" href="https://wa.me/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="flex:1; text-align:center;">👨‍👩‍👧 Share with Parents on WhatsApp</a>
-          <button type="button" id="rd-shortlist-copy-btn" class="btn btn-outline btn-sm" aria-label="Copy shortlist summary" title="Copy Summary">📋 Copy</button>
+      <div class="rd-shortlist-foot">
+        <div class="rd-shortlist-share-row">
+          <a id="rd-shortlist-wa-btn" href="https://wa.me/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm rd-shortlist-wa-btn">👨‍👩‍👧 Share on WhatsApp</a>
+          <button type="button" id="rd-shortlist-copy-btn" class="btn btn-outline btn-sm rd-shortlist-copy-btn" aria-label="Copy shortlist summary" title="Copy Summary">📋 Copy</button>
         </div>
-        <button type="button" id="rd-shortlist-compare-btn" class="btn btn-primary btn-block btn-sm">⚖️ Compare Selected</button>
+        <button type="button" id="rd-shortlist-compare-btn" class="btn btn-primary btn-block btn-sm" style="width:100%; box-sizing:border-box;">⚖️ Compare Selected</button>
       </div>
     </aside>
   `;

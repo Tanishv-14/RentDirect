@@ -4,7 +4,7 @@ const CORE_SHELL = [
   './index.html',
   './listings.html',
   './property-details.html',
-  './css/style.css?v=2.8',
+  './css/style.css?v=2.9',
   './js/config.js',
   './js/mock-data.js',
   './js/api.js',
