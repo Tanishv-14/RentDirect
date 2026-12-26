@@ -619,6 +619,64 @@
             </p>
           </div>
 
+          <!-- Parent Safety Snapshot Strip -->
+          ${(() => {
+            const verLabel = RentDirectUI.isPropertyReviewed(item)
+              ? 'Owner ID Checked — Demo'
+              : (reviewBadge.className === 'unverified' ? 'Flagged: Verify Docs' : 'Pending Review — Demo');
+            const rulesText = String(item.rules || '');
+            const timeMatch = rulesText.match(/\b\d{1,2}(?::\d{2})?\s*(?:AM|PM)\b/i);
+            const curfewLabel = /no\s*curfew|24\/7/i.test(rulesText)
+              ? '24/7 Biometric Access'
+              : (timeMatch ? `${timeMatch[0]} Curfew` : '10:00 PM Curfew');
+            const lockMatch = `${rulesText} ${item.noticePeriod || ''}`.match(/(\d+)\s*-?\s*month(?:s)?\s*(?:min(?:imum)?\s*)?lock-?in/i);
+            const lockLabel = lockMatch ? `${lockMatch[1]}-mo Lock-in` : (item.noticePeriod || '1-mo Notice');
+            const depositLabel = `₹${(item.securityDeposit || item.price).toLocaleString('en-IN')} Refundable • ${lockLabel}`;
+
+            const pid = String(item.id || '');
+            const addr = String(item.address || '').toLowerCase();
+            let transitLabel = 'Knowledge Park II Metro — 1.6 km';
+            if (pid === 'rd-kcc-03') transitLabel = 'Knowledge Park II Metro — 0.2 km';
+            else if (pid === 'rd-kcc-07' || addr.includes('pari chowk')) transitLabel = 'Pari Chowk Metro — 0.8 km';
+            else if (addr.includes('alpha') || addr.includes('gamma')) transitLabel = 'Alpha 1 Metro — 1.1 km';
+            else if (pid === 'rd-fbd-01' || pid === 'rd-fbd-04' || addr.includes('sector 7') || addr.includes('sector 10')) transitLabel = 'Escorts Mujesar Metro — 0.7 km';
+            else if (pid === 'rd-fbd-02' || pid === 'rd-fbd-03' || addr.includes('greenfields') || addr.includes('charmwood')) transitLabel = 'NHPC Chowk Metro — 2.2 km';
+            else if (pid === 'rd-fbd-06' || addr.includes('nit')) transitLabel = 'Neelam Chowk Metro — 1.8 km';
+            else if (addr.includes('faridabad') || addr.includes('sector 81')) transitLabel = 'Bata Chowk Metro — 2.8 km';
+
+            const waShareUrl = RentDirectUI.getWhatsAppParentUrl ? RentDirectUI.getWhatsAppParentUrl(item) : 'https://wa.me/';
+            return `
+              <section class="parent-snapshot-strip" aria-label="Parent Safety Snapshot">
+                <div class="parent-snapshot-head">
+                  <strong>🛡️ Parent Safety Snapshot</strong>
+                  <a href="${waShareUrl}" target="_blank" rel="noopener" class="parent-snapshot-share">👨‍👩‍👧 Share Snapshot with Parents →</a>
+                </div>
+                <div class="parent-snapshot-grid">
+                  <div class="parent-snap-card">
+                    <span class="parent-snap-icon">${reviewBadge.className === 'unverified' ? '⚠️' : '✅'}</span>
+                    <div class="parent-snap-label">Verification Status</div>
+                    <div class="parent-snap-val">${verLabel}</div>
+                  </div>
+                  <div class="parent-snap-card">
+                    <span class="parent-snap-icon">${/24\/7/i.test(curfewLabel) ? '🔓' : '⏰'}</span>
+                    <div class="parent-snap-label">Gate Curfew &amp; Access</div>
+                    <div class="parent-snap-val">${curfewLabel}</div>
+                  </div>
+                  <div class="parent-snap-card">
+                    <span class="parent-snap-icon">🔒</span>
+                    <div class="parent-snap-label">Deposit &amp; Lock-In</div>
+                    <div class="parent-snap-val">${depositLabel}</div>
+                  </div>
+                  <div class="parent-snap-card">
+                    <span class="parent-snap-icon">🚇</span>
+                    <div class="parent-snap-label">Nearest Metro / Transit</div>
+                    <div class="parent-snap-val">${transitLabel}</div>
+                  </div>
+                </div>
+              </section>
+            `;
+          })()}
+
           ${tourTabsMarkup}
 
           <!-- Photo Gallery -->
