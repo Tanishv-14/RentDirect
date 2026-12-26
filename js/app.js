@@ -197,6 +197,7 @@ function createPropertyCardHTML(property, options = {}) {
           </div>
           <div class="property-card-actions">
             ${has360Tour ? `<button type="button" class="btn-360-view" onclick="window.RentDirect360 ? window.RentDirect360.openQuickTourModal('${property.id}', event) : (window.location.href='property-details.html?id=${property.id}&tour=360')">🌐 Take 360° Tour</button>` : ''}
+            <button type="button" class="btn-visit-quick" onclick="RentDirectUI.openScheduleVisitModal('${property.id}', event)">📅 Visit</button>
             <a href="property-details.html?id=${property.id}" class="property-details-button">View Details <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -2000,7 +2001,10 @@ function ensureShortlistDOM() {
           <strong style="font-size:0.95rem; color:var(--brand-neutral);">♥ Saved Shortlist</strong>
           <div style="font-size:0.74rem; color:var(--text-secondary);">Persisted in browser storage</div>
         </div>
-        <button type="button" id="rd-shortlist-close" class="btn btn-ghost btn-sm" aria-label="Close shortlist drawer">✕</button>
+        <div style="display:flex; gap:0.35rem; align-items:center;">
+          <button type="button" id="rd-open-visits-from-shortlist" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.22rem 0.55rem;">📅 My Visits (<span data-visits-count>0</span>)</button>
+          <button type="button" id="rd-shortlist-close" class="btn btn-ghost btn-sm" aria-label="Close shortlist drawer">✕</button>
+        </div>
       </div>
       <div id="rd-shortlist-items" class="rd-shortlist-items"></div>
       <div class="rd-shortlist-foot" style="display:grid; gap:0.45rem;">
@@ -2029,6 +2033,10 @@ function ensureShortlistDOM() {
 
   fab.addEventListener('click', () => toggle(!drawer.classList.contains('open')));
   closeBtn.addEventListener('click', () => toggle(false));
+  document.getElementById('rd-open-visits-from-shortlist')?.addEventListener('click', () => {
+    toggle(false);
+    openMyVisitsDrawer();
+  });
   compareBtn.addEventListener('click', compareShortlisted);
   waBtn.addEventListener('click', e => {
     const summary = buildShortlistParentSummary();
@@ -2106,7 +2114,315 @@ function updateShortlistUI() {
 document.addEventListener('DOMContentLoaded', () => {
   ensureShortlistDOM();
   updateShortlistUI();
+  ensureVisitModalAndDrawer();
+  updateVisitsUI();
 });
+
+// -----------------------------------------------------------------------------
+// 9. SCHEDULE A VISIT MODAL & MY VISITS DRAWER (localStorage)
+// -----------------------------------------------------------------------------
+const VISITS_STORAGE_KEY = 'rentdirect_scheduled_visits_v1';
+
+function getScheduledVisits() {
+  try {
+    return JSON.parse(localStorage.getItem(VISITS_STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveScheduledVisits(visits) {
+  localStorage.setItem(VISITS_STORAGE_KEY, JSON.stringify(visits));
+}
+
+function cancelScheduledVisit(bookingId) {
+  const updated = getScheduledVisits().filter(v => v.bookingId !== bookingId);
+  saveScheduledVisits(updated);
+  updateVisitsUI();
+  showToast(`Visit ${bookingId} canceled.`, 'info');
+}
+
+function ensureVisitModalAndDrawer() {
+  if (!document.getElementById('rd-visit-modal')) {
+    const modal = document.createElement('div');
+    modal.id = 'rd-visit-modal';
+    modal.className = 'admin-modal-overlay';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="admin-modal-card" style="max-width: 520px; width: 95%;" role="dialog" aria-modal="true" aria-labelledby="rd-visit-modal-title">
+        <div class="admin-modal-head">
+          <div>
+            <h3 id="rd-visit-modal-title" style="margin:0; font-size:1.15rem; font-weight:800;">📅 Schedule a Visit</h3>
+            <p id="rd-visit-modal-sub" style="margin:0.2rem 0 0; font-size:0.82rem; color:var(--text-secondary);"></p>
+          </div>
+          <button type="button" id="rd-visit-modal-close" class="btn btn-ghost btn-sm" aria-label="Close visit modal">✕</button>
+        </div>
+
+        <div id="rd-visit-modal-body" style="padding: 1.25rem;">
+          <form id="rd-visit-booking-form">
+            <input type="hidden" id="rd-visit-prop-id" />
+            <div class="form-field" style="margin-bottom: 0.85rem;">
+              <label style="font-size: 0.82rem; font-weight: 700;">Visit Type *</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-top: 0.3rem;">
+                <label class="checkbox-label" style="font-size:0.8rem;"><input type="radio" name="rd-visit-type" value="In-Person Visit" checked> 🚶 In-Person Visit</label>
+                <label class="checkbox-label" style="font-size:0.8rem;"><input type="radio" name="rd-visit-type" value="Live WhatsApp Video Walkthrough"> 📹 Live WhatsApp Video</label>
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom: 0.85rem;">
+              <div>
+                <label for="rd-visit-date" style="font-size: 0.82rem;">Preferred Date *</label>
+                <input type="date" id="rd-visit-date" class="form-control" required />
+              </div>
+              <div>
+                <label for="rd-visit-slot" style="font-size: 0.82rem;">Time Slot *</label>
+                <select id="rd-visit-slot" class="form-control" required>
+                  <option value="10 AM – 12 PM">10 AM – 12 PM</option>
+                  <option value="12 PM – 3 PM">12 PM – 3 PM</option>
+                  <option value="3 PM – 6 PM">3 PM – 6 PM</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom: 0.85rem;">
+              <div>
+                <label for="rd-visit-name" style="font-size: 0.82rem;">Student Name *</label>
+                <input type="text" id="rd-visit-name" class="form-control" placeholder="e.g. Aarav Sharma" required />
+              </div>
+              <div>
+                <label for="rd-visit-phone" style="font-size: 0.82rem;">Phone Number *</label>
+                <input type="tel" id="rd-visit-phone" class="form-control" placeholder="e.g. 9812345678" required />
+              </div>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 0.75rem;">
+              <label style="font-size: 0.8rem;">Age Verification (DPDP Act 2023) *</label>
+              <div style="display:flex; gap:0.85rem; flex-wrap:wrap; font-size:0.8rem; margin-top:0.2rem;">
+                <label style="display:inline-flex; align-items:center; gap:0.3rem; cursor:pointer;"><input type="radio" name="rd-visit-age" value="18plus" checked> 18 years or older</label>
+                <label style="display:inline-flex; align-items:center; gap:0.3rem; cursor:pointer;"><input type="radio" name="rd-visit-age" value="under18"> Under 18 (Minor)</label>
+              </div>
+            </div>
+
+            <div id="rd-visit-minor-box" class="rd-minor-box" style="display:none; margin-bottom:0.85rem;">
+              <div class="rd-safety-notice" style="padding:0.5rem 0.65rem; font-size:0.78rem;">
+                👨‍👩‍👧 <strong>Reminder:</strong> Under-18 students should bring a parent/guardian for physical visits or share the visit details with them first.
+              </div>
+              <input type="text" id="rd-visit-parent-name" class="form-control" placeholder="Parent / Guardian Full Name *" />
+              <input type="text" id="rd-visit-parent-contact" class="form-control" placeholder="Parent Phone or Email *" />
+              <label class="rd-consent-label" style="font-size:0.76rem;">
+                <input type="checkbox" id="rd-visit-parent-consent" />
+                <span>I confirm my parent/legal guardian has reviewed and approved this visit request (DPDP Act 2023).</span>
+              </label>
+            </div>
+
+            <div class="rd-consent-box" style="margin-bottom: 0.9rem; padding: 0.65rem 0.8rem;">
+              <label class="rd-consent-label" style="font-size:0.76rem;">
+                <input type="checkbox" id="rd-visit-policy-consent" required />
+                <span>I agree to the <a href="privacy-policy.html" target="_blank">Privacy Policy</a> and <a href="terms.html" target="_blank">Terms &amp; Conditions</a>.</span>
+              </label>
+              <p class="rd-data-note">Data notice: Demo visit bookings stay in your browser (<code>localStorage</code>).</p>
+            </div>
+
+            <button type="submit" id="rd-visit-submit-btn" class="btn btn-primary btn-block">Confirm Visit Request</button>
+          </form>
+
+          <div id="rd-visit-confirmation" style="display: none;"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const closeModal = () => {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+    document.getElementById('rd-visit-modal-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    function updateVisitMinor() {
+      const isMinor = document.querySelector('input[name="rd-visit-age"]:checked')?.value === 'under18';
+      const box = document.getElementById('rd-visit-minor-box');
+      const btn = document.getElementById('rd-visit-submit-btn');
+      if (box) box.style.display = isMinor ? 'grid' : 'none';
+      if (isMinor) {
+        const pName = document.getElementById('rd-visit-parent-name')?.value.trim();
+        const pContact = document.getElementById('rd-visit-parent-contact')?.value.trim();
+        const pConsent = document.getElementById('rd-visit-parent-consent')?.checked;
+        if (btn) btn.disabled = !(pName && pContact && pConsent);
+      } else if (btn) {
+        btn.disabled = false;
+      }
+    }
+    document.querySelectorAll('input[name="rd-visit-age"]').forEach(r => r.addEventListener('change', updateVisitMinor));
+    ['rd-visit-parent-name', 'rd-visit-parent-contact', 'rd-visit-parent-consent'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', updateVisitMinor);
+      document.getElementById(id)?.addEventListener('change', updateVisitMinor);
+    });
+
+    document.getElementById('rd-visit-booking-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const propId = document.getElementById('rd-visit-prop-id').value;
+      const catalog = (Array.isArray(window.currentProperties) && window.currentProperties.length)
+        ? window.currentProperties
+        : (window.RENTDIRECT_MOCK?.properties || []);
+      const prop = catalog.find(p => String(p.id) === String(propId)) || { id: propId, title: 'PG Accommodation', address: '' };
+
+      const isUnder18 = document.querySelector('input[name="rd-visit-age"]:checked')?.value === 'under18';
+      if (isUnder18) {
+        const pName = document.getElementById('rd-visit-parent-name').value.trim();
+        const pContact = document.getElementById('rd-visit-parent-contact').value.trim();
+        const pConsent = document.getElementById('rd-visit-parent-consent').checked;
+        if (!pName || !pContact || !pConsent) {
+          showToast('Parent/guardian details and consent are required for under-18 students.', 'danger');
+          return;
+        }
+      }
+
+      const booking = {
+        bookingId: 'RDV-' + Math.floor(1000 + Math.random() * 9000),
+        propertyId: prop.id,
+        propertyTitle: prop.title,
+        address: prop.address || '',
+        visitType: document.querySelector('input[name="rd-visit-type"]:checked')?.value || 'In-Person Visit',
+        date: document.getElementById('rd-visit-date').value,
+        timeSlot: document.getElementById('rd-visit-slot').value,
+        studentName: document.getElementById('rd-visit-name').value.trim(),
+        phone: document.getElementById('rd-visit-phone').value.trim(),
+        isUnder18,
+        status: 'Visit Requested (Demo)',
+        createdAt: new Date().toISOString()
+      };
+
+      const visits = getScheduledVisits();
+      visits.unshift(booking);
+      saveScheduledVisits(visits);
+      updateVisitsUI();
+
+      document.getElementById('rd-visit-booking-form').style.display = 'none';
+      const conf = document.getElementById('rd-visit-confirmation');
+      conf.style.display = 'block';
+      conf.innerHTML = `
+        <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:14px; padding:1.15rem; text-align:center;">
+          <div style="font-size:2rem; margin-bottom:0.35rem;">✅</div>
+          <span class="verified-resident-pill" style="margin-bottom:0.4rem;">Visit Requested (Demo)</span>
+          <h4 style="margin:0.35rem 0; font-size:1.1rem; color:#065f46;">Booking ID: ${booking.bookingId}</h4>
+          <p style="font-size:0.84rem; color:#047857; margin:0.25rem 0 0.75rem;">
+            <strong>${booking.propertyTitle}</strong><br/>
+            ${booking.visitType} • ${booking.date} (${booking.timeSlot})
+          </p>
+          ${isUnder18 ? '<p style="font-size:0.78rem; color:#92400e; background:#fffbeb; padding:0.45rem; border-radius:8px; margin-bottom:0.75rem;">👨‍👩‍👧 Reminder: Share this Booking ID with your parent/guardian before the visit.</p>' : ''}
+          <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="rd-conf-open-visits">📅 View My Visits</button>
+            <button type="button" class="btn btn-outline btn-sm" id="rd-conf-close">Done</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('rd-conf-open-visits').addEventListener('click', () => {
+        closeModal();
+        openMyVisitsDrawer();
+      });
+      document.getElementById('rd-conf-close').addEventListener('click', closeModal);
+      showToast('Visit Requested (Demo) saved!', 'success');
+    });
+  }
+
+  if (!document.getElementById('rd-visits-drawer')) {
+    const drawer = document.createElement('aside');
+    drawer.id = 'rd-visits-drawer';
+    drawer.className = 'rd-shortlist-drawer';
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('aria-label', 'My Scheduled Visits');
+    drawer.innerHTML = `
+      <div class="rd-shortlist-head">
+        <div>
+          <strong style="font-size:0.95rem; color:var(--brand-neutral);">📅 My Visits (<span data-visits-count>0</span>)</strong>
+          <div style="font-size:0.74rem; color:var(--text-secondary);">Demo visits saved in localStorage</div>
+        </div>
+        <button type="button" id="rd-visits-close" class="btn btn-ghost btn-sm" aria-label="Close my visits drawer">✕</button>
+      </div>
+      <div id="rd-visits-list" class="rd-shortlist-items"></div>
+    `;
+    document.body.appendChild(drawer);
+    document.getElementById('rd-visits-close').addEventListener('click', () => {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+    });
+  }
+}
+
+function openScheduleVisitModal(propertyId, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  ensureVisitModalAndDrawer();
+  const catalog = (Array.isArray(window.currentProperties) && window.currentProperties.length)
+    ? window.currentProperties
+    : (window.RENTDIRECT_MOCK?.properties || []);
+  const prop = catalog.find(p => String(p.id) === String(propertyId));
+
+  document.getElementById('rd-visit-prop-id').value = propertyId;
+  document.getElementById('rd-visit-modal-sub').textContent = prop ? `${prop.title} • ${prop.address}` : 'Schedule your PG visit';
+  const form = document.getElementById('rd-visit-booking-form');
+  const conf = document.getElementById('rd-visit-confirmation');
+  form.style.display = 'block';
+  conf.style.display = 'none';
+
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const dateInput = document.getElementById('rd-visit-date');
+  if (dateInput && !dateInput.value) dateInput.value = tomorrow;
+
+  const user = window.RentDirectAPI?.getCurrentUser?.();
+  if (user) {
+    const n = document.getElementById('rd-visit-name');
+    const p = document.getElementById('rd-visit-phone');
+    if (n && !n.value) n.value = user.name || '';
+    if (p && !p.value) p.value = user.phone || '';
+  }
+
+  const modal = document.getElementById('rd-visit-modal');
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function openMyVisitsDrawer() {
+  ensureVisitModalAndDrawer();
+  updateVisitsUI();
+  const drawer = document.getElementById('rd-visits-drawer');
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+}
+
+function updateVisitsUI() {
+  const visits = getScheduledVisits();
+  document.querySelectorAll('[data-visits-count]').forEach(el => {
+    el.textContent = String(visits.length);
+  });
+
+  const listEl = document.getElementById('rd-visits-list');
+  if (!listEl) return;
+
+  if (visits.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; padding:1.5rem 0.75rem; font-size:0.84rem; color:var(--text-secondary);">No scheduled visits yet. Click "📅 Schedule a Visit" on any PG.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = visits.map(v => `
+    <div class="rd-shortlist-item" style="flex-direction:column; align-items:stretch; gap:0.35rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+        <strong style="font-size:0.84rem; color:var(--brand-neutral);">${v.propertyTitle}</strong>
+        <span class="stay-status-pill" style="background:#d1fae5; color:#047857;">${v.bookingId}</span>
+      </div>
+      <div style="font-size:0.76rem; color:var(--text-secondary);">
+        ${v.visitType} • ${v.date} (${v.timeSlot})
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.2rem;">
+        <span style="font-size:0.72rem; font-weight:700; color:#0d9488;">✓ ${v.status}</span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="RentDirectUI.cancelScheduledVisit('${v.bookingId}')" style="color:#dc2626; padding:0.2rem 0.45rem; font-size:0.74rem;">Cancel Visit</button>
+      </div>
+    </div>
+  `).join('');
+}
 
 window.RentDirectUI = {
   createPropertyCardHTML,
@@ -2147,5 +2463,11 @@ window.RentDirectUI = {
   updateShortlistUI,
   buildParentShareSummary,
   getWhatsAppParentUrl,
-  copyTextToClipboard
+  copyTextToClipboard,
+  // Schedule Visit & My Visits
+  openScheduleVisitModal,
+  openMyVisitsDrawer,
+  cancelScheduledVisit,
+  getScheduledVisits,
+  updateVisitsUI
 };

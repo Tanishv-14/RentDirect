@@ -801,8 +801,17 @@
               </div>
             </div>
 
-            <button type="button" id="request-true-cost-inquiry" class="btn btn-primary btn-block" style="margin-bottom: 0.75rem;">
-              📅 Request Visit / Lock True-Cost Inquiry
+            <div style="display:flex; gap:0.5rem; margin-bottom: 0.75rem;">
+              <button type="button" id="open-schedule-visit-btn" class="btn btn-primary" style="flex:1;" onclick="RentDirectUI.openScheduleVisitModal('${item.id}', event)">
+                📅 Schedule a Visit
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="RentDirectUI.openMyVisitsDrawer()">
+                My Visits (<span data-visits-count>0</span>)
+              </button>
+            </div>
+
+            <button type="button" id="request-true-cost-inquiry" class="btn btn-outline btn-block" style="margin-bottom: 0.75rem;">
+              🔒 Lock True-Cost Inquiry
             </button>
 
             <!-- Direct Contact Actions -->
@@ -916,6 +925,7 @@
         propertyDetailsMap = null;
       }
       document.getElementById('details-content').innerHTML = content;
+      RentDirectUI.updateVisitsUI?.();
       const propertyMapElement = document.getElementById('property-map');
       if (propertyMapElement && window.RentDirectMap) {
         propertyDetailsMap = RentDirectMap.createPropertyMap(propertyMapElement, item);

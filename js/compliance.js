@@ -58,6 +58,12 @@
         document.getElementById('rd-shortlist-fab')?.focus();
       }
 
+      const visitsDrawer = document.getElementById('rd-visits-drawer');
+      if (visitsDrawer?.classList.contains('open')) {
+        visitsDrawer.classList.remove('open');
+        visitsDrawer.setAttribute('aria-hidden', 'true');
+      }
+
       document.querySelectorAll('.admin-modal-overlay.open, .auth-modal-overlay.open, .rd-lightbox-overlay.open').forEach(modal => {
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
