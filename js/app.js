@@ -1708,7 +1708,7 @@ function renderCompareTableContent(ids, propMap) {
             <td>
               <strong style="color: var(--brand-neutral); font-size: 1rem;">₹${(p.securityDeposit || p.price).toLocaleString('en-IN')}</strong>
               <div style="font-size: 0.76rem; color: #166534; font-weight: 600; margin-top: 0.2rem;">
-                ✓ 100% Refundable at checkout
+                ✓ Refundable per Owner Terms (Confirm in writing)
               </div>
             </td>
           `).join('')}

@@ -218,6 +218,10 @@
           </div>
         </div>
 
+        <div class="rd-safety-notice" style="border-radius:0; border-left:none; border-right:none;">
+          👨‍👩‍👧 <strong>Parental / Guardian Safety Notice:</strong> Under-18 students should share shortlisted PGs with their parents or legal guardian before scheduling a physical visit.
+        </div>
+
         <div class="panorama-container" style="margin-bottom:0; border-radius:0 0 16px 16px; height:420px;">
           <div class="tour-tip-banner">
             Drag or swipe to look 360° around the room

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rent Direct | PG Owner Registration</title>
   <meta name="description" content="List your student PG step-by-step for free. Connect directly with college students with zero brokerage.">
-  <link rel="stylesheet" href="css/style.css?v=2.5">
+  <link rel="stylesheet" href="css/style.css?v=2.6">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -346,8 +346,7 @@
 
             <div id="owner-step-3-error" style="color: var(--status-danger); font-size: 0.85rem; margin-top: 0.5rem; display: none;">
               ⚠️ Please fill in all required location details to proceed.
-            </div>
-          </div>
+            </div></div>
 
           <div class="wizard-nav-btns">
             <button type="button" id="btn-owner-back-to-2" class="btn btn-outline">
@@ -435,8 +434,7 @@
 
             <div id="owner-step-4-error" style="color: var(--status-danger); font-size: 0.85rem; margin-top: 0.5rem; display: none;">
               ⚠️ Please enter a listing title and valid starting monthly rent.
-            </div>
-          </div>
+            </div></div>
 
           <div class="wizard-nav-btns">
             <button type="button" id="btn-owner-back-to-3" class="btn btn-outline">
@@ -566,6 +564,15 @@
                 </div>
               </div>
             </div>
+            <div class="rd-consent-box">
+              <label class="rd-consent-label">
+                <input type="checkbox" id="owner-policy-consent" required />
+                <span>I agree to the <a href="privacy-policy.html" target="_blank">Privacy Policy</a> and <a href="terms.html" target="_blank">Terms &amp; Conditions</a> and understand how my data is used.</span>
+              </label>
+              <p class="rd-data-note">
+                Data notice: Owner contact details, PG terms, and image URLs are stored in your browser (<code>localStorage</code>) in demo mode or sent to your local Flask server when enabled.
+              </p>
+            </div>
           </div>
 
           <div class="wizard-nav-btns">
@@ -640,6 +647,7 @@
   <script src="js/app.js"></script>
   <script src="js/tour-360.js"></script>
   <script src="js/ai-engine.js"></script>
+  <script src="js/compliance.js"></script>
 
   <script>
     // State Tracking

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent Direct | Privacy Policy (DPDP Act 2023)</title>
+  <meta name="description" content="How RentDirect collects, stores, and protects student and PG owner data under India's DPDP Act 2023.">
+  <link rel="stylesheet" href="css/style.css?v=2.6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar">
+        <a href="index.html" class="brand-logo"><div class="brand-logo-icon">RD</div>Rent <span>Direct</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="listings.html" class="nav-link">Browse PGs</a></li>
+          <li><a href="student-register.html" class="nav-link">For Students</a></li>
+          <li><a href="owner-register.html" class="nav-link">For PG Owners</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a href="listings.html" class="btn btn-primary btn-sm">← Browse PGs</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="margin: 2.5rem auto 4rem; max-width: 900px;">
+    <article class="details-card legal-doc-card">
+      <span class="section-tag">DPDP Act 2023 Aligned</span>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--brand-neutral); margin: 0.5rem 0 0.75rem;">Privacy Policy</h1>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Last Updated: December 2026 • RentDirect Student Housing Transparency Platform</p>
+
+      <h2>1. Data We Collect</h2>
+      <ul>
+        <li><strong>Students:</strong> Full name, email, phone number, college/university name, room/budget preferences, visit inquiries, and optional age/minor status.</li>
+        <li><strong>Under-18 (Minor) Safeguards:</strong> If a student indicates they are under 18, we require Parent/Guardian full name, parent phone/email, and explicit parental consent in accordance with India's Digital Personal Data Protection (DPDP) Act, 2023.</li>
+        <li><strong>PG Owners:</strong> Owner name, contact phone/email, property address, rent/utility breakdown, rules, and optional <code>https://</code> image or 360° panorama URLs.</li>
+        <li><strong>Reviews &amp; Uploaded Media:</strong> Reviewer name, college/year, rating, text feedback, and optional room photos/videos uploaded by the user.</li>
+      </ul>
+
+      <h2>2. Why We Collect It</h2>
+      <p>Information is used solely to match students with nearby PGs, calculate transparent monthly cost estimates, display student reviews, and pass visit inquiries to the selected PG owner.</p>
+
+      <h2>3. Client-Side Storage (<code>localStorage</code>) in Demo Mode</h2>
+      <p>When running in static demo mode (GitHub Pages / <code>USE_MOCK_DATA = true</code>), form submissions, reviews, uploaded photos, shortlists, and comparisons are stored locally in your browser's <code>localStorage</code> and <code>sessionStorage</code> rather than an external cloud server. Uploaded videos use temporary browser session URLs.</p>
+
+      <h2>4. Third-Party Embeds &amp; CDNs</h2>
+      <ul>
+        <li><strong>Google Fonts:</strong> Typography (Outfit &amp; Plus Jakarta Sans).</li>
+        <li><strong>Leaflet (unpkg.com) &amp; Esri World Street Map Tiles:</strong> Interactive campus &amp; PG location maps.</li>
+        <li><strong>Pannellum (cdn.jsdelivr.net) &amp; Wikimedia Commons:</strong> 360° WebGL panorama viewer and sample equirectangular indoor room panoramas.</li>
+        <li><strong>Unsplash:</strong> Illustrative property photography on demo listings.</li>
+        <li><strong>Optional Google Gemini API:</strong> Only called if you explicitly enter and save your own Gemini API key inside the AI Copilot settings; otherwise all AI features run 100% locally in your browser.</li>
+      </ul>
+
+      <h2>5. Your Rights &amp; Data Deletion</h2>
+      <p>Under the DPDP Act 2023, you may withdraw consent or delete your data at any time by clearing your browser's site data/<code>localStorage</code> (or using the Admin Inspector delete controls in local backend mode) or contacting our student support team at <code>privacy@rentdirect.example</code>.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <div>&copy; 2026 Rent Direct. Student Accommodation Marketplace.</div>
+        <div>DPDP Act 2023 Transparency</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/compliance.js"></script>
+</body>
+</html>

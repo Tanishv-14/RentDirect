@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent Direct | Cookie & Local Storage Policy</title>
+  <meta name="description" content="Details of browser localStorage, sessionStorage, and third-party CDN scripts used by RentDirect.">
+  <link rel="stylesheet" href="css/style.css?v=2.6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar">
+        <a href="index.html" class="brand-logo"><div class="brand-logo-icon">RD</div>Rent <span>Direct</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="listings.html" class="nav-link">Browse PGs</a></li>
+          <li><a href="student-register.html" class="nav-link">For Students</a></li>
+          <li><a href="owner-register.html" class="nav-link">For PG Owners</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a href="listings.html" class="btn btn-primary btn-sm">← Browse PGs</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">☰</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="margin: 2.5rem auto 4rem; max-width: 900px;">
+    <article class="details-card legal-doc-card">
+      <span class="section-tag">Browser Storage Transparency</span>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--brand-neutral); margin: 0.5rem 0 0.75rem;">Cookie &amp; Local Storage Policy</h1>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Last Updated: December 2026</p>
+
+      <h2>1. Essential Browser Storage (<code>localStorage</code> &amp; <code>sessionStorage</code>)</h2>
+      <p>RentDirect does not use advertising or cross-site tracking cookies. Instead, we use essential browser storage so core features work offline and on GitHub Pages:</p>
+      <ul>
+        <li><code>rentdirect_cookie_consent</code>: Remembers your Cookie Notice choice (Accept All or Essential Only).</li>
+        <li><code>rentdirect_compare_ids</code> (<code>sessionStorage</code>): Keeps your up-to-3 selected PGs in the comparison drawer.</li>
+        <li><code>rentdirect_shortlisted_ids</code>: Saves PGs you shortlist during 360° virtual tours.</li>
+        <li><code>rentdirect_reviews_v1</code> &amp; <code>rentdirect_custom_properties</code>: Stores demo reviews/photos and owner-submitted test listings in your browser.</li>
+        <li><code>rentdirect_current_user</code>, <code>rentdirect_students</code>, <code>rentdirect_owners</code>, <code>rentdirect_inquiries</code>: Demo session and registration state.</li>
+        <li><code>rentdirect_gemini_api_key</code>: Optional user-entered API key stored only if you choose to configure Gemini inside the AI Copilot.</li>
+      </ul>
+
+      <h2>2. Third-Party Script &amp; Media Requests</h2>
+      <p>When loading maps, fonts, or 360° tours, your browser makes standard requests to:</p>
+      <ul>
+        <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>)</li>
+        <li><strong>Leaflet</strong> (<code>unpkg.com</code>) &amp; <strong>Esri Map Tiles</strong> (<code>server.arcgisonline.com</code>)</li>
+        <li><strong>Pannellum 2.5.6</strong> (<code>cdn.jsdelivr.net</code>) &amp; <strong>Wikimedia Commons</strong> (<code>upload.wikimedia.org</code>, <code>thumb.wikimedia.org</code>)</li>
+        <li><strong>Unsplash</strong> (<code>images.unsplash.com</code>)</li>
+      </ul>
+
+      <h2>3. Managing Your Storage</h2>
+      <p>You can clear all stored preferences and demo data anytime via your browser's Clear Site Data settings.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+        <div>&copy; 2026 Rent Direct. Student Accommodation Marketplace.</div>
+        <div>Browser Storage Notice</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/compliance.js"></script>
+</body>
+</html>

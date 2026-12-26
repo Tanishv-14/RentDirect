@@ -145,7 +145,7 @@
   function getReviewsForProperty(property) {
     const id = String(property?.id || '');
     const stored = loadStoredReviewsMap()[id] || [];
-    const preloaded = getPreloadedReviews(property);
+    const preloaded = getPreloadedReviews(property).map(r => ({ ...r, isSampleDemo: true }));
     return [...stored, ...preloaded];
   }
 
@@ -255,7 +255,7 @@
             <div>
               <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                 <strong style="color:var(--brand-neutral); font-size:0.95rem;">${escapeHtml(r.studentName)}</strong>
-                ${r.verifiedResident ? '<span class="verified-resident-pill">✓ Verified Resident</span>' : ''}
+                ${r.isSampleDemo ? '<span class="stay-status-pill" style="background:#fef3c7; color:#92400e;">Sample Demo Review</span>' : '<span class="verified-resident-pill">✓ User Submitted</span>'}
                 <span class="stay-status-pill">${escapeHtml(r.stayStatus || 'Current Resident')}</span>
               </div>
               <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.15rem;">
@@ -287,9 +287,9 @@
             <div class="reviews-overall-box">
               <div class="reviews-big-score">${summary.avgRating.toFixed(1)} <span>★</span></div>
               <div style="font-weight:700; color:var(--brand-neutral); font-size:0.9rem;">
-                ${summary.reviewCount} Reviews • ${summary.photoCount} Real Photos
+                ${summary.reviewCount} Reviews • ${summary.photoCount} Photos
               </div>
-              <span class="verified-resident-pill" style="margin-top:0.4rem;">✓ Verified Resident Feedback</span>
+              <span class="stay-status-pill" style="margin-top:0.4rem; display:inline-block; background:#fef3c7; color:#92400e;">Includes Sample Demo Reviews</span>
             </div>
 
             <div class="reviews-breakdown-box">
@@ -331,6 +331,36 @@
             </div>
 
             <div style="margin-top:0.75rem;">
+              <label class="form-label" for="rev-age-group">Are you under 18 years old? *</label>
+              <div style="display:flex; gap:1rem; flex-wrap:wrap; font-size:0.84rem;">
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+                  <input type="radio" name="rev-age-group" value="18plus" checked> 18 years or older
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+                  <input type="radio" name="rev-age-group" value="under18"> Under 18 years old (Minor)
+                </label>
+              </div>
+            </div>
+
+            <div id="rev-minor-consent-box" class="rd-minor-box" style="display:none;">
+              <strong style="font-size:0.84rem; color:#92400e;">👨‍👩‍👧 Mandatory Parent / Guardian Consent (DPDP Act 2023)</strong>
+              <div class="post-review-grid">
+                <div>
+                  <label class="form-label" for="rev-parent-name">Parent / Guardian Full Name *</label>
+                  <input type="text" id="rev-parent-name" class="form-control" placeholder="Parent / Guardian Name" />
+                </div>
+                <div>
+                  <label class="form-label" for="rev-parent-contact">Parent Phone or Email *</label>
+                  <input type="text" id="rev-parent-contact" class="form-control" placeholder="Phone or Email" />
+                </div>
+              </div>
+              <label class="rd-consent-label">
+                <input type="checkbox" id="rev-parent-consent" />
+                <span>I confirm my parent/legal guardian has reviewed and approved my use of RentDirect and consent to sharing these details (in accordance with DPDP Act 2023 minor-data safeguards).</span>
+              </label>
+            </div>
+
+            <div style="margin-top:0.75rem;">
               <label class="form-label" for="rev-text">Your Honest Review *</label>
               <textarea id="rev-text" class="form-control" rows="3" placeholder="Share real feedback on food, Wi-Fi speed, electricity billing, or owner behavior..." required></textarea>
             </div>
@@ -345,8 +375,18 @@
               <div id="rev-upload-previews" class="upload-preview-grid"></div>
             </div>
 
+            <div class="rd-consent-box">
+              <label class="rd-consent-label">
+                <input type="checkbox" id="rev-policy-consent" required />
+                <span>I agree to the <a href="privacy-policy.html" target="_blank">Privacy Policy</a> and <a href="terms.html" target="_blank">Terms &amp; Conditions</a> and understand how my data is used.</span>
+              </label>
+              <p class="rd-data-note">
+                Data notice: Your name, college/year, review text, and uploaded photos/videos stay in your browser (<code>localStorage</code> / session memory) in demo mode.
+              </p>
+            </div>
+
             <div style="margin-top:0.85rem; display:flex; justify-content:flex-end;">
-              <button type="submit" class="btn btn-primary">Post Review &amp; Media</button>
+              <button type="submit" id="rev-submit-btn" class="btn btn-primary">Post Review &amp; Media</button>
             </div>
           </form>
 
@@ -445,10 +485,36 @@
         handleFiles(e.dataTransfer.files);
       });
 
+      // Bind Under-18 Minor Toggle & Parental Consent Validation
+      const minorBox = containerEl.querySelector('#rev-minor-consent-box');
+      const ageRadios = containerEl.querySelectorAll('input[name="rev-age-group"]');
+      ageRadios.forEach(radio => {
+        radio.addEventListener('change', () => {
+          const isMinor = containerEl.querySelector('input[name="rev-age-group"]:checked')?.value === 'under18';
+          if (minorBox) minorBox.style.display = isMinor ? 'grid' : 'none';
+        });
+      });
+
       // Bind Review Submit
       const form = containerEl.querySelector('#rd-post-review-form');
       form?.addEventListener('submit', e => {
         e.preventDefault();
+        const isMinor = containerEl.querySelector('input[name="rev-age-group"]:checked')?.value === 'under18';
+        if (isMinor) {
+          const pName = containerEl.querySelector('#rev-parent-name')?.value.trim();
+          const pContact = containerEl.querySelector('#rev-parent-contact')?.value.trim();
+          const pConsent = containerEl.querySelector('#rev-parent-consent')?.checked;
+          if (!pName || !pContact || !pConsent) {
+            window.RentDirectUI?.showToast?.('Under-18 students must provide parent/guardian details and consent.', 'danger');
+            return;
+          }
+        }
+        const policyConsent = containerEl.querySelector('#rev-policy-consent');
+        if (policyConsent && !policyConsent.checked) {
+          window.RentDirectUI?.showToast?.('Please agree to the Privacy Policy and Terms & Conditions.', 'danger');
+          policyConsent.focus();
+          return;
+        }
         const studentName = containerEl.querySelector('#rev-name').value.trim();
         const collegeYear = containerEl.querySelector('#rev-college').value.trim();
         const stayStatus = containerEl.querySelector('#rev-status').value;

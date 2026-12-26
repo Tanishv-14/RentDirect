@@ -721,9 +721,15 @@
           </div>
         </div>
 
-        <form id="rd-ai-form" class="rd-ai-form">
-          <input type="text" id="rd-ai-input" class="form-control" placeholder="Ask about budget, college, AC, curfew..." autocomplete="off" />
-          <button type="submit" class="btn btn-primary btn-sm">Ask</button>
+        <form id="rd-ai-form" class="rd-ai-form" style="flex-direction:column; gap:0.45rem;">
+          <div style="display:flex; gap:0.45rem;">
+            <input type="text" id="rd-ai-input" class="form-control" placeholder="Ask about budget, college, AC, curfew..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Ask</button>
+          </div>
+          <label class="rd-consent-label" style="font-size:0.7rem;">
+            <input type="checkbox" id="rd-ai-consent" required />
+            <span>I agree to the <a href="privacy-policy.html" target="_blank">Privacy Policy</a> &amp; <a href="terms.html" target="_blank">Terms</a>. Queries run locally in your browser (unless a Gemini key is saved).</span>
+          </label>
         </form>
       </aside>
     `;
@@ -811,6 +817,12 @@
 
     form.addEventListener('submit', e => {
       e.preventDefault();
+      const consent = document.getElementById('rd-ai-consent');
+      if (consent && !consent.checked) {
+        window.RentDirectUI?.showToast?.('Please agree to the Privacy Policy and Terms & Conditions first.', 'danger');
+        consent.focus();
+        return;
+      }
       const text = input.value;
       input.value = '';
       handlePrompt(text);
@@ -841,6 +853,13 @@
           </div>
 
           <textarea id="rd-clause-input" class="form-control" rows="4" placeholder="Paste raw PG WhatsApp message, rule list, or broker quote here..."></textarea>
+
+          <div class="rd-consent-box" style="margin-top:0.65rem; padding:0.65rem 0.8rem;">
+            <label class="rd-consent-label" style="font-size:0.76rem;">
+              <input type="checkbox" id="rd-clause-consent" />
+              <span>I agree to the <a href="privacy-policy.html" target="_blank">Privacy Policy</a> and <a href="terms.html" target="_blank">Terms &amp; Conditions</a>. Pasted text is analyzed locally in your browser.</span>
+            </label>
+          </div>
 
           <div style="margin-top:0.75rem; display:flex; justify-content:flex-end;">
             <button type="button" id="rd-clause-run" class="btn btn-primary">✨ Analyze with AI</button>
@@ -919,7 +938,15 @@
       textarea.value = SAMPLE_CLAUSES.fair;
       renderAnalysis(textarea.value);
     });
-    runBtn.addEventListener('click', () => renderAnalysis(textarea.value));
+    runBtn.addEventListener('click', () => {
+      const consent = document.getElementById('rd-clause-consent');
+      if (consent && !consent.checked) {
+        window.RentDirectUI?.showToast?.('Please agree to the Privacy Policy and Terms & Conditions first.', 'danger');
+        consent.focus();
+        return;
+      }
+      renderAnalysis(textarea.value);
+    });
     closeBtn.addEventListener('click', () => {
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden', 'true');
