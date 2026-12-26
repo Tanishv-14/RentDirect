@@ -100,10 +100,31 @@
     return window.L || null;
   }
 
-  function addBaseTiles(map, leaflet) {
-    leaflet.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+  function addBaseTiles(map, leaflet, container) {
+    const layer = leaflet.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: 'Tiles &copy; Esri'
     }).addTo(map);
+
+    if (container) {
+      let tileErrShown = false;
+      layer.on('tileerror', () => {
+        if (tileErrShown || container.querySelector('.map-tile-fallback-banner')) return;
+        tileErrShown = true;
+        const banner = document.createElement('div');
+        banner.className = 'map-tile-fallback-banner';
+        banner.innerHTML = `
+          <span>🗺️ Map tiles unavailable offline — pins remain active</span>
+          <button type="button" class="btn btn-outline btn-sm">🔄 Retry</button>
+        `;
+        banner.querySelector('button').addEventListener('click', () => {
+          banner.remove();
+          tileErrShown = false;
+          layer.redraw();
+        });
+        container.appendChild(banner);
+      });
+    }
+    return layer;
   }
 
   function createIcon(leaflet, kind) {
@@ -223,7 +244,7 @@
     let state = listingsMaps.get(container);
     if (!state) {
       const map = leaflet.map(container, { scrollWheelZoom: false }).setView(MAP_CENTER, 11);
-      addBaseTiles(map, leaflet);
+      addBaseTiles(map, leaflet, container);
       const markerLayer = leaflet.layerGroup().addTo(map);
       state = { map, markerLayer };
       listingsMaps.set(container, state);
@@ -264,7 +285,7 @@
     const coordinates = getPropertyCoordinates(property);
 
     const map = leaflet.map(container, { scrollWheelZoom: false }).setView(coordinates, 15);
-    addBaseTiles(map, leaflet);
+    addBaseTiles(map, leaflet, container);
     const propertyIcon = createIcon(leaflet, 'property');
     const propertyMarker = leaflet.marker(coordinates, { icon: propertyIcon })
       .bindPopup(`<strong>${escapeHtml(property.title || 'PG listing')}</strong><br>${escapeHtml(property.address || '')}<br><span>Approximate listing pin</span>`)

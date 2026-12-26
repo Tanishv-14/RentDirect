@@ -92,7 +92,7 @@
     return list.find(p => String(p.id) === String(propertyId)) || null;
   }
 
-  function renderTourError(viewerEl, roomLabel) {
+  function renderTourError(viewerEl, roomLabel, retryFn) {
     if (!viewerEl) return;
     viewerEl.innerHTML = '';
     const wrap = document.createElement('div');
@@ -102,10 +102,21 @@
     title.textContent = `Unable to load 360° photo for ${roomLabel}`;
 
     const msg = document.createElement('p');
-    msg.textContent = 'The panorama image failed to load or its host blocked cross-origin access. Switch to another room below or verify the HTTPS image link.';
+    msg.textContent = 'The panorama image failed to load offline or its host blocked cross-origin access. Switch rooms below or retry.';
 
     wrap.appendChild(title);
     wrap.appendChild(msg);
+
+    if (typeof retryFn === 'function') {
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn btn-primary btn-sm';
+      retryBtn.style.marginTop = '0.75rem';
+      retryBtn.textContent = '🔄 Retry';
+      retryBtn.addEventListener('click', retryFn);
+      wrap.appendChild(retryBtn);
+    }
+
     viewerEl.appendChild(wrap);
   }
 
@@ -152,7 +163,7 @@
       viewerEl.innerHTML = '';
 
       if (!window.pannellum) {
-        renderTourError(viewerEl, roomLabel);
+        renderTourError(viewerEl, roomLabel, () => loadRoom(key));
         return;
       }
 
@@ -169,12 +180,12 @@
         if (typeof pannellumInstance.on === 'function') {
           pannellumInstance.on('error', () => {
             destroyInstance();
-            renderTourError(viewerEl, roomLabel);
+            renderTourError(viewerEl, roomLabel, () => loadRoom(key));
           });
         }
       } catch {
         destroyInstance();
-        renderTourError(viewerEl, roomLabel);
+        renderTourError(viewerEl, roomLabel, () => loadRoom(key));
       }
     }
 

@@ -155,7 +155,7 @@ function createPropertyCardHTML(property, options = {}) {
   return `
     <article class="property-card" data-id="${property.id}">
       <div class="property-image-box">
-        <img class="property-img" src="${property.images[0]}" alt="${property.title}" loading="lazy" />
+        <img class="property-img" src="${property.images[0]}" alt="${property.title}" loading="lazy" onerror="RentDirectUI.handleImageError(this)" />
         <span class="badge-gender ${genderClass}">${genderLabel}</span>
         <span class="review-status-badge ${review.className}">${review.label}</span>
         ${has360Tour ? '<span class="badge-360-tour">🌐 360° Virtual Tour</span>' : ''}
@@ -204,6 +204,37 @@ function createPropertyCardHTML(property, options = {}) {
       </div>
     </article>
   `;
+}
+
+function handleImageError(imgEl) {
+  if (!imgEl || imgEl.dataset.fallbackActive === '1') return;
+  imgEl.dataset.fallbackActive = '1';
+  const origSrc = imgEl.getAttribute('src') || '';
+  const box = imgEl.parentElement;
+  if (!box) return;
+  imgEl.style.display = 'none';
+  if (box.querySelector('.img-fallback-banner')) return;
+
+  const banner = document.createElement('div');
+  banner.className = 'img-fallback-banner';
+  const label = document.createElement('span');
+  label.textContent = '🖼️ Room photo unavailable offline';
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.className = 'btn btn-outline btn-sm';
+  retryBtn.textContent = '🔄 Retry';
+  retryBtn.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    banner.remove();
+    imgEl.dataset.fallbackActive = '0';
+    imgEl.style.display = 'block';
+    const sep = origSrc.includes('?') ? '&' : '?';
+    imgEl.src = origSrc ? `${origSrc}${sep}retry=${Date.now()}` : origSrc;
+  });
+  banner.appendChild(label);
+  banner.appendChild(retryBtn);
+  box.appendChild(banner);
 }
 
 function getPropertyReviewBadge(property) {
@@ -2469,5 +2500,6 @@ window.RentDirectUI = {
   openMyVisitsDrawer,
   cancelScheduledVisit,
   getScheduledVisits,
-  updateVisitsUI
+  updateVisitsUI,
+  handleImageError
 };

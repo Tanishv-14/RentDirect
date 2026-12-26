@@ -985,21 +985,66 @@
 
       if (items.length === 0) {
         countEl.textContent = '0 accommodations found';
+        const selectedCollegeId = document.getElementById('filter-college')?.value || 'all';
+        const genderVal = document.querySelector('input[name="gender-filter"]:checked')?.value || 'all';
+        const maxPriceVal = parseInt(document.getElementById('filter-budget-range')?.value || '20000', 10);
+
+        const alternatives = [...currentProperties]
+          .map(p => {
+            let score = 0;
+            const reasons = [];
+            if (genderVal !== 'all' && (p.gender === genderVal || p.gender === 'unisex')) {
+              score += 30;
+              reasons.push(p.gender.toUpperCase());
+            }
+            if (selectedCollegeId !== 'all') {
+              const d = window.RentDirectMap?.getDistanceKm?.(p, selectedCollegeId);
+              if (p.collegeId === selectedCollegeId || (d !== null && d <= 8)) {
+                score += 35;
+                reasons.push('Nearby campus');
+              }
+            }
+            if (p.price > maxPriceVal) {
+              score += Math.max(0, 20 - Math.round((p.price - maxPriceVal) / 500));
+              reasons.push(`Slightly above budget (₹${p.price.toLocaleString('en-IN')})`);
+            } else {
+              score += 20;
+              reasons.push(`Fits budget (₹${p.price.toLocaleString('en-IN')})`);
+            }
+            if (p.verified) score += 8;
+            return { property: p, score, reason: reasons.slice(0, 2).join(' • ') || 'Popular alternative' };
+          })
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3);
+
         grid.innerHTML = `
           <div class="empty-state">
-            <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
-            <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--brand-neutral); margin-bottom: 0.5rem;">
-              No matching accommodations found
+            <div style="font-size: 3.2rem; margin-bottom: 0.75rem;">🏘️🔍</div>
+            <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--brand-neutral); margin-bottom: 0.5rem;">
+              No exact PGs match your current filters
             </h3>
-            <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto 1.5rem;">
-              Try widening your budget filter or switching campus selection to see nearby accommodations.
+            <p style="color: var(--text-secondary); max-width: 460px; margin: 0 auto 1.25rem;">
+              Try widening your budget or clearing active filters. Here are the closest alternatives available right now:
             </p>
-            <button onclick="document.getElementById('reset-filters-btn').click()" class="btn btn-primary btn-sm">
-              Reset Filters
+            <button type="button" onclick="document.getElementById('reset-filters-btn').click()" class="btn btn-primary btn-sm" style="margin-bottom: 1.75rem;">
+              Reset All Filters
             </button>
+            ${alternatives.length ? `
+              <div style="text-align: left; border-top: 1px solid var(--border-light); padding-top: 1.25rem;">
+                <h4 style="font-size: 0.92rem; font-weight: 800; color: var(--brand-neutral); margin-bottom: 0.75rem;">Closest Alternative Suggestions</h4>
+                <div class="empty-alt-grid">
+                  ${alternatives.map(alt => `
+                    <a href="property-details.html?id=${encodeURIComponent(alt.property.id)}" class="empty-alt-card">
+                      <strong style="color: var(--brand-neutral); font-size: 0.92rem;">${alt.property.title}</strong>
+                      <div style="font-size: 0.78rem; color: #0d9488; font-weight: 700; margin-top: 0.2rem;">${alt.reason}</div>
+                      <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem;">📍 ${alt.property.distanceToCollege || alt.property.address}</div>
+                    </a>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
           </div>
         `;
-        const selectedCollegeId = document.getElementById('filter-college')?.value || 'all';
         updateListingsMap(items, selectedCollegeId);
         return;
       }

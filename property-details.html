@@ -623,15 +623,15 @@
 
           <!-- Photo Gallery -->
           <div class="gallery-grid" id="photo-gallery-panel">
-            <div class="gallery-main">
-              <img src="${mainImg}" alt="${item.title}" />
+            <div class="gallery-main" style="position:relative;">
+              <img src="${mainImg}" alt="${item.title}" onerror="RentDirectUI.handleImageError(this)" />
             </div>
             <div class="gallery-side">
-              <div class="gallery-thumb">
-                <img src="${thumb1}" alt="Interior View" />
+              <div class="gallery-thumb" style="position:relative;">
+                <img src="${thumb1}" alt="${item.title} Interior View" onerror="RentDirectUI.handleImageError(this)" />
               </div>
-              <div class="gallery-thumb">
-                <img src="${thumb2}" alt="Room Facilities" />
+              <div class="gallery-thumb" style="position:relative;">
+                <img src="${thumb2}" alt="${item.title} Room Facilities" onerror="RentDirectUI.handleImageError(this)" />
               </div>
             </div>
           </div>
