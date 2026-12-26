@@ -1,0 +1,24 @@
+{
+  "name": "RentDirect — Verified Student PGs",
+  "short_name": "RentDirect",
+  "description": "Direct student accommodation marketplace with True-Cost transparency, 360° Virtual Tours, and AI Copilot.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "32x32",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
