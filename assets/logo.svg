@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="rd-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#rd-grad)"/>
+  <!-- Geometric House + Roof Silhouette -->
+  <path d="M32 13L13 28.5V49C13 50.6569 14.3431 52 16 52H48C49.6569 52 51 50.6569 51 49V28.5L32 13Z" fill="#FFFFFF"/>
+  <!-- Map Pin Cutout Inside House -->
+  <path d="M32 23C27.5817 23 24 26.5817 24 31C24 36.8 32 45.5 32 45.5C32 45.5 40 36.8 40 31C40 26.5817 36.4183 23 32 23Z" fill="url(#rd-grad)"/>
+  <circle cx="32" cy="31" r="3.4" fill="#FFFFFF"/>
+</svg>
