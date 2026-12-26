@@ -604,6 +604,10 @@
                 <span class="compare-icon">${isCompared ? '✓' : '+'}</span>
                 <span class="compare-label">${isCompared ? 'In Compare List' : 'Compare'}</span>
               </button>
+              ${(() => {
+                const saved = Boolean(RentDirectUI.isShortlisted?.(item.id));
+                return `<button type="button" class="shortlist-heart-btn detail-shortlist-btn ${saved ? 'active' : ''}" data-shortlist-btn="${item.id}" onclick="RentDirectUI.toggleShortlist('${item.id}', event)" aria-label="Save PG to shortlist" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save PG'}</button>`;
+              })()}
             </div>
 
             <h1 class="property-heading-title" style="font-size: 2.2rem; font-weight: 800; color: var(--brand-neutral); margin-bottom: 0.35rem;">
@@ -809,6 +813,14 @@
               <a id="whatsapp-owner-link" href="https://wa.me/${(item.owner?.phone || '919810012345').replace(/[^0-9]/g, '')}?text=Hi,%20I%20am%20a%20student%20inquiring%20about%20${encodeURIComponent(item.title)}%20via%20RentDirect" class="btn btn-secondary btn-block" target="_blank" rel="noopener">
                 💬 WhatsApp Owner Directly
               </a>
+              <div style="display: flex; gap: 0.5rem;">
+                <a id="share-parents-whatsapp" href="${RentDirectUI.getWhatsAppParentUrl ? RentDirectUI.getWhatsAppParentUrl(item) : 'https://wa.me/'}" class="btn btn-outline btn-sm" style="flex: 1; text-align: center;" target="_blank" rel="noopener">
+                  👨‍👩‍👧 Share with Parents on WhatsApp
+                </a>
+                <button type="button" id="copy-parents-summary" class="btn btn-ghost btn-sm" aria-label="Copy summary for parents" title="Copy Summary">
+                  📋 Copy Summary
+                </button>
+              </div>
             </div>
 
             <!-- Schedule Visit Inquiry Form -->
@@ -1003,6 +1015,10 @@
       });
       document.getElementById('whatsapp-owner-link').addEventListener('click', event => {
         handleContactInquiry(event, item, 'whatsapp_owner');
+      });
+      document.getElementById('copy-parents-summary')?.addEventListener('click', () => {
+        const text = RentDirectUI.buildParentShareSummary?.(item);
+        if (text) RentDirectUI.copyTextToClipboard?.(text, 'Summary copied! Paste in SMS, email, or family group.');
       });
       document.getElementById('download-move-in-report').addEventListener('click', () => {
         printMoveInReport(item);

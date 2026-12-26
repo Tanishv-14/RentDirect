@@ -58,10 +58,15 @@
   }
 
   function isShortlisted(propertyId) {
+    if (window.RentDirectUI?.isShortlisted) return window.RentDirectUI.isShortlisted(propertyId);
     return getShortlistIds().includes(String(propertyId));
   }
 
   function toggleShortlist(propertyId, btnEl) {
+    if (window.RentDirectUI?.toggleShortlist) {
+      window.RentDirectUI.toggleShortlist(propertyId);
+      return;
+    }
     const id = String(propertyId);
     let ids = getShortlistIds();
     const added = !ids.includes(id);
@@ -75,7 +80,7 @@
 
     if (btnEl) btnEl.classList.toggle('active', added);
     window.RentDirectUI?.showToast?.(
-      added ? 'Added to your Final Visit Shortlist!' : 'Removed from Final Visit Shortlist.',
+      added ? 'Added to Shortlist' : 'Removed from Shortlist',
       added ? 'success' : 'info'
     );
   }

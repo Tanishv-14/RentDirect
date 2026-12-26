@@ -143,6 +143,7 @@ function createPropertyCardHTML(property, options = {}) {
 
   const comparedIds = getCompareIds();
   const isCompared = comparedIds.includes(String(property.id));
+  const isSaved = isShortlisted(property.id);
   const has360Tour = Boolean(window.RentDirect360?.has360Tour?.(property));
   const revSummary = window.RentDirectReviews?.getReviewSummary
     ? window.RentDirectReviews.getReviewSummary(property)
@@ -158,6 +159,9 @@ function createPropertyCardHTML(property, options = {}) {
         <span class="badge-gender ${genderClass}">${genderLabel}</span>
         <span class="review-status-badge ${review.className}">${review.label}</span>
         ${has360Tour ? '<span class="badge-360-tour">🌐 360° Virtual Tour</span>' : ''}
+        <button type="button" class="shortlist-heart-btn ${isSaved ? 'active' : ''}" data-shortlist-btn="${property.id}" onclick="RentDirectUI.toggleShortlist('${property.id}', event)" aria-label="Save PG to shortlist" aria-pressed="${isSaved}">
+          ${isSaved ? '♥' : '♡'}
+        </button>
         <button type="button" class="compare-toggle-btn ${isCompared ? 'active' : ''}" data-compare-id="${property.id}" onclick="RentDirectUI.toggleCompare('${property.id}', event)" aria-label="Compare ${property.title}">
           <span class="compare-icon">${isCompared ? '✓' : '+'}</span>
           <span class="compare-label">${isCompared ? 'Compared' : 'Compare'}</span>
@@ -1860,6 +1864,250 @@ function initCompareSystem() {
   });
 }
 
+// -----------------------------------------------------------------------------
+// 8. SAVED / SHORTLISTED PGs (localStorage + Floating Bottom-Left Drawer)
+// -----------------------------------------------------------------------------
+const SHORTLIST_STORAGE_KEY = 'rentdirect_shortlisted_ids';
+
+function getShortlistIds() {
+  try {
+    return JSON.parse(localStorage.getItem(SHORTLIST_STORAGE_KEY) || '[]').map(String);
+  } catch {
+    return [];
+  }
+}
+
+function isShortlisted(id) {
+  return getShortlistIds().includes(String(id));
+}
+
+function toggleShortlist(id, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const key = String(id);
+  let ids = getShortlistIds();
+  const added = !ids.includes(key);
+  ids = added ? [...ids, key] : ids.filter(x => x !== key);
+  localStorage.setItem(SHORTLIST_STORAGE_KEY, JSON.stringify(ids));
+
+  updateShortlistUI();
+  showToast(added ? 'Added to Shortlist' : 'Removed from Shortlist', added ? 'success' : 'info');
+}
+
+function compareShortlisted() {
+  const ids = getShortlistIds().slice(0, 3);
+  if (ids.length === 0) {
+    showToast('Save at least 1 PG to compare.', 'info');
+    return;
+  }
+  sessionStorage.setItem('rentdirect_compare_ids', JSON.stringify(ids));
+  window.dispatchEvent(new CustomEvent('rentdirect:compare-changed'));
+  const drawer = document.getElementById('rd-shortlist-drawer');
+  if (drawer) {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  openCompareModal();
+}
+
+function getPropertyAbsoluteUrl(propertyId) {
+  const base = window.location?.href
+    ? window.location.href.split('?')[0].replace(/[^/]*$/, '')
+    : 'https://tanishv-14.github.io/RentDirect/';
+  return `${base}property-details.html?id=${encodeURIComponent(propertyId)}`;
+}
+
+function buildParentShareSummary(property) {
+  if (!property) return '';
+  const cost = getTrueCostBreakdown(property);
+  const review = getPropertyReviewBadge(property);
+  const directUrl = getPropertyAbsoluteUrl(property.id);
+  return [
+    `🏠 *${property.title}*`,
+    `📍 Area: ${property.address || 'Partner Campus Zone'}`,
+    `🎓 Nearest Campus: ${property.collegeName || 'Partner Campus'} (${property.distanceToCollege || 'Near campus'})`,
+    `💵 Base Rent: ₹${cost.baseRent.toLocaleString('en-IN')}/mo`,
+    `🏷️ Est. True Monthly Cost: ₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo (Mess ₹${cost.messCharge.toLocaleString('en-IN')}, Maint ₹${cost.maintenanceCharge.toLocaleString('en-IN')}, Est. Electricity/Utils ₹${cost.utilities.toLocaleString('en-IN')})`,
+    `🔒 Security Deposit: ₹${cost.deposit.toLocaleString('en-IN')}`,
+    `⏰ Curfew / Rules: ${property.rules || 'Standard campus rules'}`,
+    `🛡️ Review Status: ${review.label}`,
+    `🔗 Direct Link: ${directUrl}`
+  ].join('\n');
+}
+
+function getWhatsAppParentUrl(property) {
+  return `https://wa.me/?text=${encodeURIComponent(buildParentShareSummary(property))}`;
+}
+
+function copyTextToClipboard(text, successMsg) {
+  if (!text) return;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast(successMsg, 'success'),
+      () => fallbackCopy(text, successMsg)
+    );
+  } else {
+    fallbackCopy(text, successMsg);
+  }
+}
+
+function fallbackCopy(text, successMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast(successMsg, 'success');
+  } catch {
+    showToast('Could not copy automatically. Please copy manually.', 'danger');
+  }
+  ta.remove();
+}
+
+function getShortlistedProperties() {
+  const ids = getShortlistIds();
+  const catalog = (Array.isArray(window.currentProperties) && window.currentProperties.length)
+    ? window.currentProperties
+    : (window.RENTDIRECT_MOCK?.properties || []);
+  const propMap = new Map(catalog.map(p => [String(p.id), p]));
+  return ids.map(id => propMap.get(id)).filter(Boolean);
+}
+
+function buildShortlistParentSummary() {
+  const savedProps = getShortlistedProperties();
+  if (savedProps.length === 0) return '';
+  const blocks = savedProps.map((p, idx) => `--- Option ${idx + 1} ---\n${buildParentShareSummary(p)}`);
+  return `👨‍👩‍👧 *RentDirect Shortlisted PGs for Review*\n\n${blocks.join('\n\n')}`;
+}
+
+function ensureShortlistDOM() {
+  if (document.getElementById('rd-shortlist-root')) return;
+  const root = document.createElement('div');
+  root.id = 'rd-shortlist-root';
+  root.innerHTML = `
+    <button type="button" id="rd-shortlist-fab" class="rd-shortlist-fab" aria-label="Open saved shortlist" aria-expanded="false">
+      <span>♥</span>
+      <span id="rd-shortlist-count">Shortlist (0)</span>
+    </button>
+    <aside id="rd-shortlist-drawer" class="rd-shortlist-drawer" aria-hidden="true" aria-label="Saved PGs Shortlist">
+      <div class="rd-shortlist-head">
+        <div>
+          <strong style="font-size:0.95rem; color:var(--brand-neutral);">♥ Saved Shortlist</strong>
+          <div style="font-size:0.74rem; color:var(--text-secondary);">Persisted in browser storage</div>
+        </div>
+        <button type="button" id="rd-shortlist-close" class="btn btn-ghost btn-sm" aria-label="Close shortlist drawer">✕</button>
+      </div>
+      <div id="rd-shortlist-items" class="rd-shortlist-items"></div>
+      <div class="rd-shortlist-foot" style="display:grid; gap:0.45rem;">
+        <div style="display:flex; gap:0.45rem;">
+          <a id="rd-shortlist-wa-btn" href="https://wa.me/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="flex:1; text-align:center;">👨‍👩‍👧 Share with Parents on WhatsApp</a>
+          <button type="button" id="rd-shortlist-copy-btn" class="btn btn-outline btn-sm" aria-label="Copy shortlist summary" title="Copy Summary">📋 Copy</button>
+        </div>
+        <button type="button" id="rd-shortlist-compare-btn" class="btn btn-primary btn-block btn-sm">⚖️ Compare Selected</button>
+      </div>
+    </aside>
+  `;
+  document.body.appendChild(root);
+
+  const fab = document.getElementById('rd-shortlist-fab');
+  const drawer = document.getElementById('rd-shortlist-drawer');
+  const closeBtn = document.getElementById('rd-shortlist-close');
+  const compareBtn = document.getElementById('rd-shortlist-compare-btn');
+  const waBtn = document.getElementById('rd-shortlist-wa-btn');
+  const copyBtn = document.getElementById('rd-shortlist-copy-btn');
+
+  const toggle = open => {
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', String(!open));
+    fab.setAttribute('aria-expanded', String(open));
+  };
+
+  fab.addEventListener('click', () => toggle(!drawer.classList.contains('open')));
+  closeBtn.addEventListener('click', () => toggle(false));
+  compareBtn.addEventListener('click', compareShortlisted);
+  waBtn.addEventListener('click', e => {
+    const summary = buildShortlistParentSummary();
+    if (!summary) {
+      e.preventDefault();
+      showToast('Save at least 1 PG to share with parents.', 'info');
+      return;
+    }
+    waBtn.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+  });
+  copyBtn.addEventListener('click', () => {
+    const summary = buildShortlistParentSummary();
+    if (!summary) {
+      showToast('Save at least 1 PG to copy summary.', 'info');
+      return;
+    }
+    copyTextToClipboard(summary, 'Shortlist summary copied! Paste in SMS, email, or family group.');
+  });
+}
+
+function updateShortlistUI() {
+  ensureShortlistDOM();
+  const ids = getShortlistIds();
+  const countEl = document.getElementById('rd-shortlist-count');
+  if (countEl) countEl.textContent = `Shortlist (${ids.length})`;
+
+  document.querySelectorAll('[data-shortlist-btn]').forEach(btn => {
+    const pid = btn.getAttribute('data-shortlist-btn');
+    const saved = ids.includes(String(pid));
+    btn.classList.toggle('active', saved);
+    btn.setAttribute('aria-pressed', String(saved));
+    if (btn.classList.contains('detail-shortlist-btn')) {
+      btn.textContent = saved ? '♥ Saved' : '♡ Save PG';
+    } else {
+      btn.textContent = saved ? '♥' : '♡';
+    }
+  });
+
+  document.querySelectorAll('[data-shortlist-id]').forEach(btn => {
+    const pid = btn.getAttribute('data-shortlist-id');
+    const saved = ids.includes(String(pid));
+    btn.classList.toggle('active', saved);
+    btn.textContent = saved ? '✓ Shortlisted for Visit' : '⭐ Shortlist for Final Visit';
+  });
+
+  const listEl = document.getElementById('rd-shortlist-items');
+  if (!listEl) return;
+
+  const catalog = (Array.isArray(window.currentProperties) && window.currentProperties.length)
+    ? window.currentProperties
+    : (window.RENTDIRECT_MOCK?.properties || []);
+  const propMap = new Map(catalog.map(p => [String(p.id), p]));
+  const savedProps = ids.map(id => propMap.get(id)).filter(Boolean);
+
+  if (savedProps.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; padding:1.5rem 0.75rem; font-size:0.84rem; color:var(--text-secondary);">No PGs saved yet. Tap the ♡ icon on any PG card to shortlist it.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = savedProps.map(p => {
+    const cost = getTrueCostBreakdown(p);
+    return `
+      <div class="rd-shortlist-item">
+        <div style="min-width:0; flex:1;">
+          <a href="property-details.html?id=${encodeURIComponent(p.id)}" style="font-weight:700; font-size:0.86rem; color:var(--brand-neutral); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.title}</a>
+          <div style="font-size:0.75rem; color:#0d9488; font-weight:700;">₹${cost.monthlyTotal.toLocaleString('en-IN')}/mo True Cost</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">${p.distanceToCollege || p.address}</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="RentDirectUI.toggleShortlist('${p.id}', event)" aria-label="Remove ${p.title} from shortlist" style="color:#dc2626; padding:0.25rem 0.5rem;">Remove</button>
+      </div>
+    `;
+  }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  ensureShortlistDOM();
+  updateShortlistUI();
+});
+
 window.RentDirectUI = {
   createPropertyCardHTML,
   computePropertyFlags,
@@ -1890,5 +2138,14 @@ window.RentDirectUI = {
   clearCompare,
   openCompareModal,
   closeCompareModal,
-  getCompareIds
+  getCompareIds,
+  // Saved / Shortlisted PGs
+  getShortlistIds,
+  isShortlisted,
+  toggleShortlist,
+  compareShortlisted,
+  updateShortlistUI,
+  buildParentShareSummary,
+  getWhatsAppParentUrl,
+  copyTextToClipboard
 };

@@ -51,6 +51,13 @@
         document.getElementById('rd-ai-fab')?.focus();
       }
 
+      const shortlistDrawer = document.getElementById('rd-shortlist-drawer');
+      if (shortlistDrawer?.classList.contains('open')) {
+        shortlistDrawer.classList.remove('open');
+        shortlistDrawer.setAttribute('aria-hidden', 'true');
+        document.getElementById('rd-shortlist-fab')?.focus();
+      }
+
       document.querySelectorAll('.admin-modal-overlay.open, .auth-modal-overlay.open, .rd-lightbox-overlay.open').forEach(modal => {
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
