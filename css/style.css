@@ -3961,3 +3961,132 @@ summary:focus-visible,
   border-top: 1px solid var(--border-light);
   background: #f8fafc;
 }
+
+/* ==========================================================================
+   Mobile Responsiveness Audit (360px - 768px, Preserving Desktop Layout)
+   ========================================================================== */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 5.25rem;
+  }
+
+  .navbar {
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    height: auto;
+    min-height: 62px;
+  }
+
+  .nav-actions {
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .nav-actions .btn-sm {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  /* 44px+ comfortable tap targets on mobile */
+  .btn,
+  .btn-sm,
+  .btn-outline,
+  .btn-ghost,
+  .property-details-button,
+  .btn-360-view,
+  .btn-visit-quick,
+  .filter-pill-chip,
+  .gallery-tab-btn,
+  .tour-room-pill,
+  .rm-habit-btn,
+  .compare-toggle-btn,
+  .mobile-toggle,
+  .form-control,
+  input.form-control,
+  select.form-control {
+    min-height: 44px !important;
+  }
+
+  .mobile-toggle {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shortlist-heart-btn {
+    min-width: 44px;
+    min-height: 44px;
+    top: 3.15rem;
+  }
+
+  .shortlist-heart-btn.detail-shortlist-btn {
+    min-height: 44px;
+    padding: 0.4rem 0.85rem;
+  }
+
+  .rd-legal-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Floating Shortlist (bottom-left) & AI Copilot (bottom-right) spacing at 360px+ */
+  .rd-shortlist-fab {
+    left: 0.65rem;
+    bottom: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.8rem;
+    min-height: 44px;
+    max-width: calc(50vw - 1rem);
+  }
+
+  .rd-ai-fab {
+    right: 0.65rem;
+    bottom: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.8rem;
+    min-height: 44px;
+    max-width: calc(50vw - 1rem);
+  }
+
+  .rd-shortlist-drawer {
+    left: 0.65rem;
+    bottom: 4.5rem;
+    width: calc(100vw - 1.3rem);
+  }
+
+  .rd-ai-drawer {
+    right: 0.65rem;
+    bottom: 4.5rem;
+    width: calc(100vw - 1.3rem);
+  }
+
+  /* Zero horizontal page overflow for tables, maps, and 360° viewer */
+  .compare-table-wrapper,
+  .listings-map-panel,
+  .property-map-card,
+  .panorama-container {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-logo {
+    font-size: 1rem;
+    gap: 0.35rem;
+  }
+
+  .brand-logo-img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav-actions .btn-sm {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+}

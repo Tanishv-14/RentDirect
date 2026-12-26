@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/favicon.svg">
   <meta name="theme-color" content="#2563EB">
-  <link rel="stylesheet" href="css/style.css?v=2.7">
+  <link rel="stylesheet" href="css/style.css?v=2.8">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,7 +191,9 @@
       font-size: 0.7rem;
     }
 
-    .mobile-sidebar-toggle-btn {
+    .mobile-sidebar-toggle-btn,
+    .mobile-drawer-only,
+    .mobile-filter-backdrop {
       display: none;
     }
 
@@ -211,7 +213,7 @@
         padding: 0.75rem 1.15rem;
         font-weight: 700;
         border-radius: var(--radius-md);
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
         border: 1px solid var(--border-color);
@@ -221,17 +223,37 @@
         min-height: 46px;
       }
 
+      .mobile-drawer-only {
+        display: inline-flex;
+      }
+
+      .mobile-filter-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1310;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+      }
+
       .filter-sidebar {
-        position: static;
-        display: none;
-        padding: 1.25rem;
-        border-radius: var(--radius-lg);
-        margin-bottom: 1.5rem;
-        animation: fadeIn 0.25s ease;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: min(320px, 88vw);
+        z-index: 1320;
+        overflow-y: auto;
+        padding: 1.25rem 1.25rem 2.5rem;
+        border-radius: 0 18px 18px 0;
+        margin-bottom: 0;
+        transform: translateX(-105%);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
       }
 
       .filter-sidebar.open {
-        display: block;
+        transform: translateX(0);
       }
     }
 
@@ -489,19 +511,24 @@
   <main class="container" style="margin-bottom: 4rem;">
     <!-- Mobile Filter Toggle Button -->
     <button type="button" class="mobile-sidebar-toggle-btn" id="mobile-filter-toggle" aria-expanded="false" aria-controls="listings-filter-sidebar">
-      <span>⚙️ Refine Filters &amp; Campus Search</span>
-      <span class="toggle-icon">▼</span>
+      <span>⚙️ Filters</span>
+      <span class="toggle-icon">☰</span>
     </button>
+
+    <div class="mobile-filter-backdrop" id="mobile-filter-backdrop"></div>
 
     <div class="listings-page-layout">
 
       <!-- LEFT: FILTERS SIDEBAR -->
-      <aside class="filter-sidebar" id="listings-filter-sidebar">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <aside class="filter-sidebar" id="listings-filter-sidebar" aria-label="Property filters">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 0.5rem;">
           <h2 style="font-size: 1.1rem; font-weight: 800; color: var(--brand-neutral);">Filters</h2>
-          <button id="reset-filters-btn" class="btn btn-ghost btn-sm" style="color: var(--brand-primary); padding: 0.2rem 0.5rem;">
-            Reset All
-          </button>
+          <div style="display: flex; gap: 0.4rem; align-items: center;">
+            <button id="reset-filters-btn" class="btn btn-ghost btn-sm" style="color: var(--brand-primary); padding: 0.2rem 0.5rem;">
+              Reset All
+            </button>
+            <button type="button" id="mobile-filter-close" class="btn btn-outline btn-sm mobile-drawer-only" aria-label="Close filters drawer">✕</button>
+          </div>
         </div>
 
         <!-- Keyword Search -->
@@ -571,6 +598,10 @@
             </label>
           </div>
         </div>
+
+        <button type="button" id="mobile-filter-apply" class="btn btn-primary btn-block mobile-drawer-only" style="margin-top: 1rem; justify-content: center;">
+          Apply &amp; View PGs
+        </button>
       </aside>
 
       <!-- RIGHT: LISTINGS RESULTS -->
@@ -758,14 +789,27 @@
       const resetBtn = document.getElementById('reset-filters-btn');
       const mobileToggle = document.getElementById('mobile-filter-toggle');
       const filterSidebar = document.getElementById('listings-filter-sidebar');
+      const filterBackdrop = document.getElementById('mobile-filter-backdrop');
+      const mobileClose = document.getElementById('mobile-filter-close');
+      const mobileApply = document.getElementById('mobile-filter-apply');
       const quickPills = document.querySelectorAll('.filter-pill-chip');
 
+      function setFilterDrawer(open) {
+        if (!filterSidebar) return;
+        filterSidebar.classList.toggle('open', open);
+        filterBackdrop?.classList.toggle('open', open);
+        mobileToggle?.setAttribute('aria-expanded', String(open));
+      }
+
       if (mobileToggle && filterSidebar) {
-        mobileToggle.addEventListener('click', () => {
-          const isOpen = filterSidebar.classList.toggle('open');
-          mobileToggle.setAttribute('aria-expanded', String(isOpen));
-          const icon = mobileToggle.querySelector('.toggle-icon');
-          if (icon) icon.textContent = isOpen ? '▲' : '▼';
+        mobileToggle.addEventListener('click', () => setFilterDrawer(!filterSidebar.classList.contains('open')));
+        filterBackdrop?.addEventListener('click', () => setFilterDrawer(false));
+        mobileClose?.addEventListener('click', () => setFilterDrawer(false));
+        mobileApply?.addEventListener('click', () => setFilterDrawer(false));
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && filterSidebar.classList.contains('open')) {
+            setFilterDrawer(false);
+          }
         });
       }
 
